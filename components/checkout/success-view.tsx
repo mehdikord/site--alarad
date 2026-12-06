@@ -159,7 +159,7 @@ export function SuccessView({ code, order }: { code: string; order: OrderView | 
       )}
 
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-        <ButtonLink href={`/account/orders/${code}`} variant="primary" size="md">
+        <ButtonLink href={`/users/orders/${encodeURIComponent(code)}`} variant="primary" size="md">
           پیگیری سفارش
         </ButtonLink>
         <ButtonLink href="/shop" variant="outline" size="md">

@@ -2,446 +2,568 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { AnimatePresence, motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { ChevronDown, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { ArrowLeft, ChevronDown, Menu, Phone, Search, ShoppingBag, User, X } from 'lucide-react';
 import type { CategoryNode } from '@/lib/types';
-import { useCart, useHydrated, useAuth } from '@/lib/store';
+import type { PublicContact } from '@/lib/site-content-shared';
+import { useAuth, useCart, useHydrated } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { num, toman } from '@/lib/format';
 import { Sheet } from '@/components/ui/misc';
+import { useSearchModal } from '@/components/layout/search-modal';
+import { SocialIcon, telHref } from '@/components/layout/social-icons';
 
-export function SiteHeader({ categories, freeShippingThreshold }: { categories: CategoryNode[]; freeShippingThreshold: number }) {
-  const CATEGORIES = categories;
-  const announcements = React.useMemo(
-    () => [
-      `ارسال رایگان برای خریدهای بالای ${toman(freeShippingThreshold)}`,
-      'بازگشت آسان تا ۷ روز پس از دریافت',
-      'پرداخت امن از طریق درگاه بانکی',
-    ],
-    [freeShippingThreshold],
-  );
-  const [openGroup, setOpenGroup] = React.useState<string | null>(null);
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const NAV = [
+  { href: '/', label: 'خانه' },
+  { href: '/shop', label: 'فروشگاه', mega: true },
+  { href: '/shop?sort=newest', label: 'تازه‌ها' },
+  { href: '/blog', label: 'مجله' },
+  { href: '/about', label: 'درباره ما' },
+  { href: '/contact', label: 'تماس با ما' },
+] as const;
+
+const isActive = (pathname: string, href: string) => {
+  const path = href.split('?')[0];
+  if (href.includes('?')) return false;
+  return path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`);
+};
+
+export function SiteHeader({
+  categories,
+  freeShippingThreshold,
+  contact,
+}: {
+  categories: CategoryNode[];
+  freeShippingThreshold: number;
+  contact: PublicContact;
+}) {
   const pathname = usePathname();
-  const router = useRouter();
-    const { scrollY } = useScroll();
+  const { scrollY } = useScroll();
   const [scrolled, setScrolled] = React.useState(false);
-  const [openMenu, setOpenMenu] = React.useState(false);
-  const [openSearch, setOpenSearch] = React.useState(false);
-  const [hoverCat, setHoverCat] = React.useState<string | null>(null);
-  const [query, setQuery] = React.useState('');
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const [mega, setMega] = React.useState(false);
+  const [hoverNav, setHoverNav] = React.useState<string | null>(null);
+  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const headerRef = React.useRef<HTMLElement>(null);
+  const search = useSearchModal();
   const cartCount = useCart((s) => s.items.reduce((n, i) => n + i.qty, 0));
   const openCart = useCart((s) => s.open);
   const user = useAuth((s) => s.user);
   const hydrated = useHydrated();
+  const phone = contact.contact.phones[0]?.number;
 
-  useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 12));
+  useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 16));
 
-  const closeMega = React.useCallback(() => setHoverCat(null), []);
+  const announcements = React.useMemo(
+    () => [
+      `ارسال رایگان برای خریدهای بالای ${toman(freeShippingThreshold)}`,
+      'بازگشت آسان تا ۷ روز پس از دریافت',
+      'بسته‌بندی محرمانه و پرداخت امن بانکی',
+    ],
+    [freeShippingThreshold],
+  );
 
   React.useEffect(() => {
-    setOpenMenu(false);
-    setOpenSearch(false);
-    setOpenGroup(null);
-    setHoverCat(null);
+    setMenuOpen(false);
+    setMega(false);
   }, [pathname]);
 
-  // the mega panel stays open on mouse-leave; it closes on route change, a click outside the header, or Esc
-  const headerRef = React.useRef<HTMLElement>(null);
+  // mega panel: hover-intent open, delayed close, Esc / outside click
+  const openMega = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setMega(true);
+  };
+  const scheduleClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setMega(false), 220);
+  };
   React.useEffect(() => {
-    if (!hoverCat) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (!headerRef.current?.contains(e.target as Node)) setHoverCat(null);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setHoverCat(null);
-    document.addEventListener('pointerdown', onPointerDown);
+    if (!mega) return;
+    const onDown = (e: PointerEvent) => !headerRef.current?.contains(e.target as Node) && setMega(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMega(false);
+    document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [hoverCat]);
+  }, [mega]);
 
-  const isHome = pathname === '/';
-  const hovered = CATEGORIES.find((c) => c.slug === hoverCat) ?? null;
-
-  const submitSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setOpenSearch(false);
-    router.push(query.trim() ? `/shop?q=${encodeURIComponent(query.trim())}` : '/shop');
-  };
+  const transparent = pathname === '/' && !scrolled && !mega;
 
   return (
     <>
-      {/* announcement bar */}
-      <div className="relative overflow-hidden border-b border-line-soft bg-cream-200/70">
-        <div className="container-x flex h-9 items-center justify-center">
-          <Announcement items={announcements} />
-        </div>
-      </div>
+      <AnnouncementBar items={announcements} phone={phone} />
 
       <header
         ref={headerRef}
+        onMouseLeave={scheduleClose}
         className={cn(
-          'sticky top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500 ease-silk',
-          scrolled || !isHome
-            ? 'border-b border-line-soft bg-cream-50/85 backdrop-blur-xl supports-[backdrop-filter]:bg-cream-50/70'
-            : 'bg-transparent',
+          'sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-500 ease-silk',
+          transparent
+            ? 'border-b border-transparent bg-transparent'
+            : 'border-b border-line-soft/80 bg-cream-50/80 shadow-[0_10px_30px_-24px_rgba(48,44,41,.35)] backdrop-blur-xl backdrop-saturate-150',
         )}
       >
         <div className="container-x">
-          <div className={cn('flex items-center justify-between gap-3 transition-[height] duration-400 ease-silk', scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-20')}>
-            {/* start: mobile menu + desktop nav */}
-            <div className="flex flex-1 items-center gap-1">
+          <div className={cn('grid grid-cols-[1fr_auto_1fr] items-center gap-3 transition-[height] duration-500 ease-silk', scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[76px]')}>
+            {/* ── start ── */}
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setOpenMenu(true)}
-                className="-ms-2 flex size-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-cream-200 lg:hidden"
+                onClick={() => setMenuOpen(true)}
+                className="-ms-1.5 flex size-11 items-center justify-center rounded-full text-ink-800 transition-colors hover:bg-cream-200 lg:hidden"
                 aria-label="منوی اصلی"
+                aria-expanded={menuOpen}
               >
-                <Menu className="size-5" strokeWidth={1.6} />
+                <Menu className="size-[1.3rem]" strokeWidth={1.6} />
               </button>
-
-              <nav className="hidden items-center gap-1 lg:flex">
-                {CATEGORIES.slice(0, 6).map((c) => {
-                  const inTree = pathname === `/shop/${c.slug}` || c.children.some((ch) => pathname === `/shop/${ch.slug}` || ch.children.some((g) => pathname === `/shop/${g.slug}`));
-                  const isOpen = hoverCat === c.slug;
-                  const itemClass = cn(
-                    'relative inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.8125rem] transition-colors duration-300',
-                    inTree || isOpen ? 'text-ink-900' : 'text-ink-500 hover:text-ink-900',
-                  );
-                  const inner = (
-                    <>
-                      {c.name}
-                      {c.children.length > 0 && (
-                        <ChevronDown className={cn('size-3 text-ink-300 transition-transform duration-300', isOpen && 'rotate-180')} strokeWidth={2} />
-                      )}
-                      {inTree && (
-                        <motion.span
-                          layoutId="nav-underline"
-                          className="absolute inset-x-3 -bottom-0.5 h-px bg-sage-500"
-                          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                        />
-                      )}
-                    </>
-                  );
-                  return (
-                  <div key={c.slug} onMouseEnter={() => setHoverCat(c.slug)}>
-                    {c.children.length > 0 ? (
-                      // has a submenu → clicking opens it (the panel has the "view all" link)
-                      <button type="button" onClick={() => setHoverCat(c.slug)} aria-expanded={isOpen} className={itemClass}>
-                        {inner}
-                      </button>
-                    ) : (
-                      <Link href={`/shop/${c.slug}`} onClick={closeMega} className={itemClass}>
-                        {inner}
-                      </Link>
-                    )}
-                  </div>
-                  );
-                })}
-                <Link
-                  href="/shop"
-                  onClick={closeMega}
-                  className="rounded-full px-3.5 py-2 text-[0.8125rem] text-ink-500 transition-colors hover:text-ink-900"
-                >
-                  همهٔ محصولات
-                </Link>
-              </nav>
+              <Logo className="hidden lg:flex" />
             </div>
 
-            {/* brand */}
-            <Link href="/" className="group flex shrink-0 flex-col items-center" aria-label="الاردشاپ، صفحهٔ اصلی">
-              <span className="text-[1.0625rem] font-semibold tracking-tight text-ink-900 sm:text-lg">الاردشاپ</span>
-              <span className="mt-0.5 hidden text-[0.5625rem] tracking-[0.32em] text-ink-300 sm:block">A L A R A D</span>
-            </Link>
+            {/* ── center: logo on mobile, nav on desktop ── */}
+            <Logo className="lg:hidden" />
+            <nav aria-label="ناوبری اصلی" className="hidden lg:block" onMouseLeave={() => setHoverNav(null)}>
+              <ul className="flex items-center gap-0.5 rounded-full border border-line/70 bg-white/50 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,.8)] backdrop-blur-md">
+                {NAV.map((item) => {
+                  const active = isActive(pathname, item.href) || ('mega' in item && mega);
+                  const highlighted = hoverNav === item.href;
+                  return (
+                    <li
+                      key={item.href}
+                      className="relative"
+                      onMouseEnter={() => {
+                        setHoverNav(item.href);
+                        if ('mega' in item) openMega();
+                        else scheduleClose();
+                      }}
+                    >
+                      {highlighted && (
+                        <motion.span
+                          layoutId="nav-hover"
+                          className="absolute inset-0 rounded-full bg-white shadow-[0_4px_14px_-6px_rgba(48,44,41,.25)]"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        />
+                      )}
+                      <Link
+                        href={item.href}
+                        onClick={(e) => {
+                          if ('mega' in item && !mega) {
+                            e.preventDefault();
+                            openMega();
+                          } else setMega(false);
+                        }}
+                        aria-expanded={'mega' in item ? mega : undefined}
+                        aria-current={isActive(pathname, item.href) ? 'page' : undefined}
+                        className={cn(
+                          'relative z-10 flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-4 text-[0.8125rem] transition-colors duration-300',
+                          active ? 'font-semibold text-ink-900' : 'text-ink-500 hover:text-ink-900',
+                        )}
+                      >
+                        {item.label}
+                        {'mega' in item && <ChevronDown className={cn('size-3.5 text-ink-300 transition-transform duration-300', mega && 'rotate-180')} strokeWidth={2} />}
+                        {isActive(pathname, item.href) && (
+                          <motion.span layoutId="nav-active" className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-sage-500" />
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
 
-            {/* end: actions */}
-            <div className="flex flex-1 items-center justify-end gap-0.5">
+            {/* ── end: actions ── */}
+            <div className="flex items-center justify-end gap-1 sm:gap-1.5">
+              {/* desktop: obvious search field */}
               <button
                 type="button"
-                onClick={() => setOpenSearch((s) => !s)}
-                className="flex size-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-cream-200"
-                aria-label="جست‌وجو"
-                aria-expanded={openSearch}
+                onClick={search.open}
+                className="group hidden h-10 w-[13.5rem] items-center gap-2.5 rounded-full border border-line bg-white/70 pe-1.5 ps-3.5 text-ink-400 shadow-[inset_0_1px_0_rgba(255,255,255,.9)] transition-all duration-300 hover:border-sage-300 hover:bg-white hover:shadow-soft xl:flex xl:w-[16rem]"
+                aria-label="جست‌وجو در محصولات"
               >
-                {openSearch ? <X className="size-[1.15rem]" strokeWidth={1.6} /> : <Search className="size-[1.15rem]" strokeWidth={1.6} />}
+                <Search className="size-4 text-ink-700 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.9} />
+                <span className="flex-1 truncate text-start text-[0.75rem]">جست‌وجو در محصولات…</span>
+                <kbd className="flex h-7 items-center gap-0.5 rounded-full bg-cream-200 px-2 font-sans text-[0.625rem] text-ink-500" dir="ltr">
+                  Ctrl K
+                </kbd>
               </button>
+              {/* compact search (mobile + lg) */}
+              <button
+                type="button"
+                onClick={search.open}
+                className="flex size-11 items-center justify-center rounded-full bg-cream-200/80 text-ink-800 transition-colors hover:bg-cream-300 sm:size-10 xl:hidden"
+                aria-label="جست‌وجو"
+              >
+                <Search className="size-[1.1rem]" strokeWidth={1.9} />
+              </button>
+
               <Link
-                href="/account"
+                href="/users"
                 className="hidden size-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-cream-200 sm:flex"
                 aria-label={user ? `حساب کاربری ${user.name}` : 'ورود به حساب'}
               >
-                <User className="size-[1.15rem]" strokeWidth={1.6} />
+                {hydrated && user ? (
+                  <span className="flex size-8 items-center justify-center rounded-full bg-sage-100 text-[0.75rem] font-semibold text-sage-700 ring-1 ring-sage-200">
+                    {(user.name || 'م').trim().charAt(0)}
+                  </span>
+                ) : (
+                  <User className="size-[1.15rem]" strokeWidth={1.7} />
+                )}
               </Link>
+
               <button
                 type="button"
                 onClick={openCart}
-                className="relative flex size-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-cream-200"
+                className="group relative flex h-11 items-center gap-2 rounded-full bg-ink-900 pe-2 ps-3 text-cream-50 shadow-[0_10px_24px_-14px_rgba(48,44,41,.8)] transition-all duration-300 hover:bg-ink-800 active:scale-95 sm:h-10 sm:pe-3.5 sm:ps-3"
                 aria-label={`سبد خرید${hydrated && cartCount ? `، ${num(cartCount)} کالا` : ''}`}
               >
-                <ShoppingBag className="size-[1.15rem]" strokeWidth={1.6} />
-                <AnimatePresence>
-                  {hydrated && cartCount > 0 && (
-                    <motion.span
-                      key={cartCount}
-                      initial={{scale: 0.5, opacity: 0}}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.5, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 520, damping: 24 }}
-                      className="absolute -end-1.5 top-0.5 flex min-w-[17px] items-center justify-center rounded-full bg-sage-500 px-1 text-[0.625rem] font-medium leading-[18px] text-white"
-                    >
-                      {num(cartCount)}
-                    </motion.span>
-                  )}
+                <ShoppingBag className="size-[1.05rem] transition-transform duration-300 group-hover:-rotate-6" strokeWidth={1.8} />
+                <span className="hidden text-[0.75rem] font-medium sm:inline">سبد</span>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={hydrated ? cartCount : 'x'}
+                    initial={{ y: -10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: 10, opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                    className={cn(
+                      'flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[0.625rem] font-semibold',
+                      hydrated && cartCount > 0 ? 'bg-sage-400 text-ink-900' : 'bg-white/15 text-cream-200',
+                    )}
+                  >
+                    {hydrated ? num(cartCount) : num(0)}
+                  </motion.span>
                 </AnimatePresence>
               </button>
             </div>
           </div>
         </div>
 
-        {/* desktop mega panel — nested categories */}
+        {/* ── desktop mega panel ── */}
         <AnimatePresence>
-          {hovered && (
+          {mega && (
             <motion.div
-              initial={{opacity: 0, y: -6}}
-              animate={{ opacity: 1, y: 0, pointerEvents: 'auto' }}
-              exit={{ opacity: 0, y: -6, pointerEvents: 'none' }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              onClickCapture={(e) => {
-                // any link inside the panel → close it right away, don't wait for the route to change
-                if ((e.target as HTMLElement).closest('a')) closeMega();
-              }}
-              className="absolute inset-x-0 top-full hidden border-b border-line-soft bg-cream-50/97 backdrop-blur-xl lg:block"
+              initial={{ opacity: 0, y: -8, clipPath: 'inset(0 0 100% 0)' }}
+              animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }}
+              exit={{ opacity: 0, y: -6, clipPath: 'inset(0 0 100% 0)' }}
+              transition={{ duration: 0.45, ease: EASE }}
+              onMouseEnter={openMega}
+              onClickCapture={(e) => (e.target as HTMLElement).closest('a') && setMega(false)}
+              className="absolute inset-x-0 top-full hidden border-b border-line-soft bg-cream-50/95 shadow-[0_30px_60px_-40px_rgba(48,44,41,.45)] backdrop-blur-2xl lg:block"
             >
-              <div className="container-x grid grid-cols-[1.1fr_1.4fr_0.9fr] gap-8 py-8">
-                <div>
-                  {hovered.tagline && <p className="eyebrow mb-2">{hovered.tagline}</p>}
-                  <h3 className="text-h2 text-ink-900">{hovered.name}</h3>
-                  {hovered.description && (
-                    <p className="mt-2 max-w-sm text-[0.8125rem] leading-[1.9] text-ink-500">
-                      {hovered.description.length > 112 ? `${hovered.description.slice(0, 112)}…` : hovered.description}
-                    </p>
-                  )}
-                  <Link
-                    href={`/shop/${hovered.slug}`}
-                    className="mt-4 inline-flex items-center gap-1.5 text-[0.8125rem] text-sage-700 transition-colors hover:text-sage-600"
-                  >
-                    مشاهدهٔ همهٔ {num(hovered.productCount)} محصول
-                    <ChevronDown className="size-3.5 -rotate-90" strokeWidth={2} />
-                  </Link>
-                </div>
-                <MegaLinks category={hovered} />
-                <Link href={`/shop/${hovered.slug}`} className="group relative min-h-40 overflow-hidden rounded-xl bg-cream-200">
-                  {hovered.image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={hovered.image}
-                      alt=""
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-silk group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  )}
-                </Link>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* search panel */}
-        <AnimatePresence>
-          {openSearch && (
-            <motion.div
-              initial={{height: 0, opacity: 0}}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden border-t border-line-soft bg-cream-50/95 backdrop-blur-xl"
-            >
-              <form onSubmit={submitSearch} className="container-x py-4">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-ink-300" strokeWidth={1.8} />
-                  <input
-                    autoFocus
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="جست‌وجو در جوراب، جوراب‌شلواری، اکسسوری مو…"
-                    className="h-12 w-full rounded-full border border-line bg-white ps-11 pe-4 text-sm outline-none transition-all duration-300 placeholder:text-ink-300 focus:border-sage-400 focus:shadow-[0_0_0_4px_rgba(168,181,162,.16)]"
-                    aria-label="جست‌وجوی محصول"
-                  />
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="text-[0.6875rem] text-ink-300">پیشنهاد:</span>
-                  {['جوراب نخی', 'جوراب‌شلواری شفاف', 'اسکرانچی ابریشم', 'شورت بی‌درز'].map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => {
-                        setQuery(t);
-                        setOpenSearch(false);
-                        router.push(`/shop?q=${encodeURIComponent(t)}`);
-                      }}
-                      className="rounded-full bg-cream-200 px-3 py-1 text-[0.6875rem] text-ink-600 transition-colors hover:bg-sage-100"
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-              </form>
+              <MegaPanel categories={categories} />
             </motion.div>
           )}
         </AnimatePresence>
       </header>
 
-      {/* mobile menu */}
-      <Sheet open={openMenu} onClose={() => setOpenMenu(false)} side="end" title="منوی الاردشاپ">
-        <div className="p-5">
-          <div className="grid grid-cols-2 gap-3">
-            {CATEGORIES.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/shop/${c.slug}`}
-                onClick={() => setOpenMenu(false)}
-                className="group relative overflow-hidden rounded-xl bg-cream-200 shadow-soft"
-              >
-                <div className="relative aspect-[4/5]">
-                  {c.image && <img src={c.image} alt="" className="h-full w-full object-cover" loading="lazy" />}
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink-900/45 via-ink-900/5 to-transparent" />
-                  <span className="absolute inset-x-3 bottom-3 text-[0.8125rem] font-medium text-cream-50">{c.name}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* nested category list */}
-          <div className="mt-6 flex flex-col">
-            {CATEGORIES.filter((c) => c.children.length > 0).map((c) => (
-              <div key={c.slug} className="border-b border-line-soft">
-                <button
-                  type="button"
-                  onClick={() => setOpenGroup((g) => (g === c.slug ? null : c.slug))}
-                  aria-expanded={openGroup === c.slug}
-                  className="flex w-full items-center justify-between py-3.5 text-[0.875rem] text-ink-800"
-                >
-                  {c.name}
-                  <ChevronDown className={cn('size-4 text-ink-300 transition-transform', openGroup === c.slug && 'rotate-180')} strokeWidth={1.6} />
-                </button>
-                {openGroup === c.slug && (
-                  <ul className="mb-3 space-y-0.5 ps-3">
-                    <li>
-                      <Link href={`/shop/${c.slug}`} onClick={() => setOpenMenu(false)} className="block py-2 text-[0.8125rem] text-sage-700">
-                        همهٔ {c.name}
-                      </Link>
-                    </li>
-                    {c.children.map((ch) => (
-                      <li key={ch.slug}>
-                        <Link href={`/shop/${ch.slug}`} onClick={() => setOpenMenu(false)} className="block py-2 text-[0.8125rem] text-ink-600">
-                          {ch.name}
-                        </Link>
-                        {ch.children.length > 0 && (
-                          <ul className="ps-3">
-                            {ch.children.map((g) => (
-                              <li key={g.slug}>
-                                <Link href={`/shop/${g.slug}`} onClick={() => setOpenMenu(false)} className="block py-1.5 text-[0.75rem] text-ink-500">
-                                  {g.name}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <nav className="mt-2 flex flex-col">
-            {[
-              { href: '/shop', label: 'همهٔ محصولات' },
-              { href: '/shop?tag=new', label: 'تازه‌ها' },
-              { href: '/shop?tag=bestseller', label: 'پرفروش‌ترین‌ها' },
-              { href: '/account', label: 'حساب کاربری و سفارش‌ها' },
-              { href: '/about', label: 'دربارهٔ الاردشاپ' },
-            ].map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpenMenu(false)}
-                className="flex items-center justify-between border-b border-line-soft py-3.5 text-[0.875rem] text-ink-800 transition-colors hover:text-sage-700"
-              >
-                {l.label}
-                <ChevronDown className="size-4 -rotate-90 text-ink-300" strokeWidth={1.6} />
-              </Link>
-            ))}
-          </nav>
-
-          <div className="mt-6 rounded-xl bg-sage-50 p-4">
-            <p className="text-[0.75rem] font-medium text-sage-700">نیاز به راهنمایی دارید؟</p>
-            <p className="mt-1 text-[0.75rem] leading-[1.9] text-ink-500">
-              پاسخ سؤال‌های پرتکرار دربارهٔ سایزبندی، ارسال و بازگشت کالا در صفحهٔ راهنما آمده است.
-            </p>
-            <Link href="/help" onClick={() => setOpenMenu(false)} className="mt-2 inline-block text-[0.75rem] text-sage-700 underline decoration-sage-300 underline-offset-4">
-              راهنمای خرید
-            </Link>
-          </div>
-        </div>
-      </Sheet>
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} categories={categories} contact={contact} onSearch={search.open} pathname={pathname} />
     </>
   );
 }
 
-function Announcement({ items }: { items: string[] }) {
+/* ─────────────────────────────── logo ─────────────────────────────── */
+function Logo({ className }: { className?: string }) {
+  return (
+    <Link href="/" className={cn('group flex items-center gap-2.5', className)} aria-label="الاردشاپ، صفحهٔ اصلی">
+      <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-full bg-ink-900 text-cream-50 shadow-[0_8px_18px_-10px_rgba(48,44,41,.8)] transition-transform duration-500 ease-silk group-hover:rotate-[-8deg] sm:size-10">
+        <svg viewBox="0 0 40 40" className="size-full" aria-hidden>
+          <path d="M20 9.5 11.8 30.5M20 9.5l8.2 21M14.6 23.4h10.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+          <circle cx="20" cy="9.5" r="1.6" className="fill-sage-300" />
+        </svg>
+        <span className="sheen" />
+      </span>
+      <span className="flex flex-col leading-none">
+        <span className="text-[1.0625rem] font-extrabold tracking-tight text-ink-900 sm:text-[1.125rem]">الاردشاپ</span>
+        <span className="mt-1 hidden text-[0.5rem] font-medium tracking-[0.42em] text-ink-300 sm:block" dir="ltr">
+          ALARAD
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/* ─────────────────────────── announcement bar ─────────────────────────── */
+function AnnouncementBar({ items, phone }: { items: string[]; phone?: string }) {
   const [i, setI] = React.useState(0);
   React.useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % items.length), 5200);
+    const t = setInterval(() => setI((v) => (v + 1) % items.length), 4800);
     return () => clearInterval(t);
   }, [items.length]);
   return (
-    <div className="relative h-4 overflow-hidden text-center">
-      <AnimatePresence mode="wait">
-        <motion.p
-          key={i}
-          initial={{opacity: 0, y: 10}}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{opacity: 0, y: -10}}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="text-[0.6875rem] text-ink-500"
-        >
-          {items[i]}
-        </motion.p>
-      </AnimatePresence>
+    <div className="relative z-[51] overflow-hidden bg-night-900 text-cream-100">
+      <div aria-hidden className="pointer-events-none absolute -top-10 left-1/2 h-20 w-[60%] -translate-x-1/2 rounded-full bg-sage-500/25 blur-3xl" />
+      <div className="container-x relative flex h-9 items-center justify-between gap-4">
+        <span className="hidden items-center gap-1.5 text-[0.6875rem] text-cream-200/70 md:flex">
+          {phone && (
+            <a href={telHref(phone)} className="flex items-center gap-1.5 transition-colors hover:text-cream-50">
+              <Phone className="size-3" strokeWidth={2} />
+              <span dir="ltr">{phone}</span>
+            </a>
+          )}
+        </span>
+        <div className="relative h-5 flex-1 overflow-hidden text-center md:flex-none" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={i}
+              initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -12, filter: 'blur(4px)' }}
+              transition={{ duration: 0.5, ease: EASE }}
+              className="flex items-center justify-center gap-2 text-[0.6875rem] leading-5 tracking-wide"
+            >
+              <span className="size-1 rounded-full bg-sage-300" />
+              {items[i]}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+        <span className="hidden items-center gap-4 text-[0.6875rem] text-cream-200/70 md:flex">
+          <Link href="/users/orders" className="transition-colors hover:text-cream-50">
+            پیگیری سفارش
+          </Link>
+          <Link href="/help" className="transition-colors hover:text-cream-50">
+            راهنمای خرید
+          </Link>
+        </span>
+      </div>
     </div>
   );
 }
 
-/** children (and grandchildren) of the hovered root category */
-function MegaLinks({ category }: { category: CategoryNode }) {
-  if (!category.children.length) {
-    return <p className="self-center text-[0.8125rem] text-ink-400">زیردسته‌ای برای این دسته تعریف نشده است.</p>;
-  }
+/* ─────────────────────────────── mega panel ─────────────────────────────── */
+function MegaPanel({ categories }: { categories: CategoryNode[] }) {
+  const cards = categories.slice(0, 4);
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-      {category.children.map((ch) => (
-        <div key={ch.slug}>
-          <Link href={`/shop/${ch.slug}`} className="text-[0.8125rem] font-medium text-ink-800 transition-colors hover:text-sage-700">
-            {ch.name}
-          </Link>
-          {ch.tagline && !ch.children.length && <p className="mt-0.5 text-[0.6875rem] text-ink-400">{ch.tagline}</p>}
-          {ch.children.length > 0 && (
-            <ul className="mt-1.5 space-y-1">
-              {ch.children.map((g) => (
-                <li key={g.slug}>
-                  <Link href={`/shop/${g.slug}`} className="text-[0.75rem] text-ink-500 transition-colors hover:text-sage-700">
-                    {g.name}
+    <div className="container-x grid grid-cols-[15rem_1fr] gap-10 py-8">
+      <div className="flex flex-col">
+        <p className="kicker">فروشگاه الاردشاپ</p>
+        <p className="mt-3 text-[1.375rem] font-extrabold leading-snug text-ink-900">هر چیزی که هر روز لمسش می‌کنید.</p>
+        <ul className="mt-5 space-y-0.5">
+          {[
+            { href: '/shop', label: 'همهٔ محصولات' },
+            { href: '/shop?sort=newest', label: 'تازه‌ترین‌ها' },
+            { href: '/shop?sort=popular', label: 'پرفروش‌ترین‌ها' },
+            { href: '/shop?tag=winter', label: 'کالکشن زمستان' },
+            { href: '/shop?tag=gift', label: 'پیشنهاد هدیه' },
+          ].map((l, i) => (
+            <motion.li key={l.href} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.04, duration: 0.4, ease: EASE }}>
+              <Link href={l.href} className="group flex items-center justify-between rounded-xl px-2 py-2 text-[0.8125rem] text-ink-600 transition-colors hover:bg-cream-200/70 hover:text-ink-900">
+                {l.label}
+                <ArrowLeft className="size-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" strokeWidth={2} />
+              </Link>
+            </motion.li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="grid grid-cols-4 gap-4">
+        {cards.map((c, i) => (
+          <motion.div key={c.slug} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 + i * 0.06, duration: 0.5, ease: EASE }}>
+            <Link href={`/shop/${c.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-[22px] bg-cream-200">
+              {c.image && (
+                <Image src={c.image} alt="" fill sizes="240px" className="object-cover transition-transform duration-[900ms] ease-silk group-hover:scale-110" />
+              )}
+              <span className="absolute inset-0 bg-gradient-to-t from-night-950/70 via-night-950/10 to-transparent" />
+              <span className="absolute inset-x-3 bottom-3 flex items-end justify-between">
+                <span>
+                  <span className="block text-[0.9375rem] font-bold text-cream-50">{c.name}</span>
+                  <span className="text-[0.625rem] text-cream-200/80">{num(c.productCount)} محصول</span>
+                </span>
+                <span className="flex size-8 items-center justify-center rounded-full bg-cream-50/90 text-ink-900 transition-transform duration-500 ease-silk group-hover:-rotate-45">
+                  <ArrowLeft className="size-3.5" strokeWidth={2} />
+                </span>
+              </span>
+            </Link>
+            {c.children.length > 0 && (
+              <ul className="mt-3 space-y-1 px-1">
+                {c.children.slice(0, 5).map((ch) => (
+                  <li key={ch.slug}>
+                    <Link href={`/shop/${ch.slug}`} className="text-[0.75rem] text-ink-500 transition-colors hover:text-sage-700">
+                      {ch.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────── mobile menu ─────────────────────────────── */
+function MobileMenu({
+  open,
+  onClose,
+  categories,
+  contact,
+  onSearch,
+  pathname,
+}: {
+  open: boolean;
+  onClose: () => void;
+  categories: CategoryNode[];
+  contact: PublicContact;
+  onSearch: () => void;
+  pathname: string;
+}) {
+  const [group, setGroup] = React.useState<string | null>(null);
+  const phone = contact.contact.phones[0]?.number;
+  return (
+    <Sheet open={open} onClose={onClose} side="end" className="!w-[min(440px,94vw)]">
+      <div className="flex min-h-full flex-col">
+        <div className="flex items-center justify-between px-5 pb-2 pt-4">
+          <Logo />
+          <button onClick={onClose} aria-label="بستن منو" className="flex size-10 items-center justify-center rounded-full bg-cream-200/80 text-ink-700">
+            <X className="size-4" strokeWidth={1.8} />
+          </button>
+        </div>
+
+        <div className="px-5">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              setTimeout(onSearch, 250);
+            }}
+            className="mt-3 flex h-12 w-full items-center gap-3 rounded-2xl border border-line bg-white px-4 text-[0.8125rem] text-ink-400 shadow-soft"
+          >
+            <Search className="size-4 text-ink-800" strokeWidth={1.9} />
+            جست‌وجو در محصولات…
+          </button>
+
+          <nav className="mt-5" aria-label="منوی موبایل">
+            <ul>
+              {NAV.map((item, i) => (
+                <motion.li
+                  key={item.href}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.08 + i * 0.045, duration: 0.5, ease: EASE }}
+                  className="border-b border-line-soft"
+                >
+                  <Link href={item.href} onClick={onClose} className="group flex items-center gap-4 py-3.5">
+                    <span className="w-6 font-mono text-[0.6875rem] text-ink-300" dir="ltr">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className={cn('flex-1 text-[1.1875rem] font-bold', isActive(pathname, item.href) ? 'text-ink-900' : 'text-ink-700')}>{item.label}</span>
+                    <ArrowLeft className="size-4 text-ink-300 transition-transform duration-300 group-active:-translate-x-1" strokeWidth={1.8} />
                   </Link>
-                </li>
+                </motion.li>
               ))}
             </ul>
+          </nav>
+        </div>
+
+        {/* categories */}
+        <div className="mt-7">
+          <p className="kicker px-5">دسته‌بندی‌ها</p>
+          <div className="rail no-scrollbar mt-3 flex gap-2.5 overflow-x-auto px-5 pb-1">
+            {categories.map((c) => (
+              <Link key={c.slug} href={`/shop/${c.slug}`} onClick={onClose} className="relative aspect-[3/4] w-[30%] min-w-[112px] shrink-0 overflow-hidden rounded-2xl bg-cream-200">
+                {c.image && <Image src={c.image} alt="" fill sizes="140px" className="object-cover" />}
+                <span className="absolute inset-0 bg-gradient-to-t from-night-950/65 to-transparent" />
+                <span className="absolute inset-x-2.5 bottom-2.5 text-[0.75rem] font-semibold text-cream-50">{c.name}</span>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-3 px-5">
+            {categories
+              .filter((c) => c.children.length > 0)
+              .map((c) => (
+                <div key={c.slug} className="border-b border-line-soft">
+                  <button
+                    type="button"
+                    onClick={() => setGroup((g) => (g === c.slug ? null : c.slug))}
+                    aria-expanded={group === c.slug}
+                    className="flex w-full items-center justify-between py-3 text-[0.875rem] text-ink-800"
+                  >
+                    {c.name}
+                    <ChevronDown className={cn('size-4 text-ink-300 transition-transform duration-300', group === c.slug && 'rotate-180')} strokeWidth={1.6} />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {group === c.slug && (
+                      <motion.ul
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: EASE }}
+                        className="overflow-hidden ps-3"
+                      >
+                        <li>
+                          <Link href={`/shop/${c.slug}`} onClick={onClose} className="block py-2 text-[0.8125rem] font-medium text-sage-700">
+                            همهٔ {c.name}
+                          </Link>
+                        </li>
+                        {c.children.map((ch) => (
+                          <li key={ch.slug}>
+                            <Link href={`/shop/${ch.slug}`} onClick={onClose} className="block py-2 text-[0.8125rem] text-ink-600">
+                              {ch.name}
+                            </Link>
+                            {ch.children.length > 0 && (
+                              <ul className="ps-3">
+                                {ch.children.map((g) => (
+                                  <li key={g.slug}>
+                                    <Link href={`/shop/${g.slug}`} onClick={onClose} className="block py-1.5 text-[0.75rem] text-ink-500">
+                                      {g.name}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                        <li className="h-2" />
+                      </motion.ul>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ))}
+          </div>
+        </div>
+
+        {/* account + contact */}
+        <div className="mt-auto space-y-3 p-5 pt-8">
+          <Link href="/users" onClick={onClose} className="flex items-center justify-between rounded-2xl bg-ink-900 px-4 py-3.5 text-cream-50">
+            <span className="flex items-center gap-3">
+              <User className="size-4" strokeWidth={1.8} />
+              <span className="text-[0.8125rem] font-medium">حساب کاربری و سفارش‌ها</span>
+            </span>
+            <ArrowLeft className="size-4" strokeWidth={1.8} />
+          </Link>
+          {(phone || contact.socials.length > 0) && (
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-sage-50 px-4 py-3">
+              {phone ? (
+                <a href={telHref(phone)} className="flex items-center gap-2 text-[0.75rem] text-sage-700">
+                  <Phone className="size-3.5" strokeWidth={2} />
+                  <span dir="ltr">{phone}</span>
+                </a>
+              ) : (
+                <span className="text-[0.75rem] text-sage-700">ما را دنبال کنید</span>
+              )}
+              <span className="flex items-center gap-1">
+                {contact.socials.slice(0, 4).map((s) => (
+                  <a
+                    key={s.key}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="flex size-9 items-center justify-center rounded-full bg-white text-ink-700"
+                  >
+                    <SocialIcon name={s.key} className="size-4" />
+                  </a>
+                ))}
+              </span>
+            </div>
           )}
         </div>
-      ))}
-    </div>
+      </div>
+    </Sheet>
   );
 }

@@ -8,6 +8,7 @@ import { ActionForm, ConfirmAction, SubmitButton, TextArea } from '@/components/
 import { Badge, FilterTabs, Pagination, SearchBar, fa, paging } from '@/components/admin/table';
 import { fDateTime, one, type SP } from '@/lib/admin/sales/shared';
 import { deleteReviewAction, replyReviewAction, setReviewStatusAction } from './actions';
+import { requireAdmin } from '@/lib/auth/admin';
 
 export const metadata: Metadata = { title: 'نظرها' };
 
@@ -19,6 +20,7 @@ const META: Record<ReviewStatus, { label: string; tone: string }> = {
 const STATUSES = Object.keys(META) as ReviewStatus[];
 
 export default async function ReviewsPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const status = one(sp.status) || 'pending';
   const q = one(sp.q).trim();

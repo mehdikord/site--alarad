@@ -1,3 +1,5 @@
+import type { ProductSpecRow } from '@/lib/specs';
+
 export type CategorySlug = string;
 export type Audience = 'women' | 'men' | 'kids' | 'unisex';
 export type ProductTag = string;
@@ -65,7 +67,12 @@ export interface Product {
   slug: string;
   name: string;
   subtitle: string;
+  /** short intro paragraphs (plain text) shown beside the gallery */
   description: string[];
+  /** full rich description — sanitised HTML from the admin editor */
+  descriptionHtml: string | null;
+  /** optional product video from the media library */
+  video: { src: string; poster: string | null } | null;
   /** leaf category slug */
   category: CategorySlug;
   categoryName: string;
@@ -80,7 +87,8 @@ export interface Product {
   images: ProductImage[];
   palette: Record<string, ColorOption>;
   sizeMeta: Record<string, SizeOption>;
-  details: { material: string; care: string; origin: string };
+  /** dynamic specifications of the product's category (filled ones only, in spec order) */
+  specs: ProductSpecRow[];
   rating: number;
   reviewCount: number;
   tags: ProductTag[];
@@ -147,6 +155,7 @@ export interface OrderView {
   paymentMethod: 'online' | 'cod';
   items: {
     id: number;
+    productId: number | null;
     productSlug: string | null;
     name: string;
     sku: string | null;
@@ -181,6 +190,10 @@ export interface User {
   name: string;
   phone: string;
   email?: string;
+  nationalCode?: string;
+  /** YYYY-MM-DD (Gregorian) or '' */
+  birthDate?: string;
+  memberSince?: string;
 }
 
 export interface Review {

@@ -9,12 +9,14 @@ import { Badge, EmptyRow, FilterTabs, Pagination, SearchBar, Table, Td, Th, THea
 import { ORDER_STATUS, SHIPMENT_STATUS, type ShipmentStatusKey } from '@/lib/order-meta';
 import { fDateTime, one, type SP } from '@/lib/admin/sales/shared';
 import { saveShipmentAction } from '../orders/actions';
+import { requireAdmin } from '@/lib/auth/admin';
 
 export const metadata: Metadata = { title: 'ارسال مرسوله‌ها' };
 
 const STATUSES = Object.keys(SHIPMENT_STATUS) as ShipmentStatusKey[];
 
 export default async function ShipmentsPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const status = one(sp.status);
   const q = one(sp.q).trim();

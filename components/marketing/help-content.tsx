@@ -121,6 +121,8 @@ export function HelpContent({ sizeGroups }: { sizeGroups: Record<string, SizeOpt
 }
 
 function SizeTable({ title, caption, head, rows }: { title: string; caption: string; head: string[]; rows: string[][] }) {
+  // a size set with no sizes defined (Admin → Attributes) is not shown
+  if (!rows.length) return null;
   return (
     <div className="overflow-hidden rounded-xl border border-line-soft bg-white">
       <div className="border-b border-line-soft bg-cream-100/60 px-4 py-2.5">

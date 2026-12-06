@@ -5,6 +5,7 @@ import { getSettings } from '@/lib/settings';
 import { checkCoupon, shippingCostFor, shippingMethodsFor, totalsOf } from '@/lib/services/pricing';
 import { generateOrderCode } from '@/lib/services/orders';
 import { isValidIranPhone, isValidPostal, normalizePhone, toLatinDigits } from '@/lib/format';
+import { mediaUrl } from '@/lib/media/types';
 
 export interface CheckoutLineInput {
   variantId: string | number;
@@ -73,7 +74,7 @@ async function priceLines(lines: CheckoutLineInput[]) {
       v.product.images.find((i) => i.colorId !== null && i.colorId === v.colorId) ??
       v.product.images.find((i) => i.colorId === null) ??
       v.product.images[0];
-    priced.push({ variant: v, unitPrice: v.price ?? v.product.price, qty: finalQty, image: img?.media.url ?? null });
+    priced.push({ variant: v, unitPrice: v.price ?? v.product.price, qty: finalQty, image: img ? mediaUrl(img.media.path) : null });
   }
   return { priced, removed, issues };
 }

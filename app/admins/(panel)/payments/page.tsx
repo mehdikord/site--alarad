@@ -8,12 +8,14 @@ import { Badge, EmptyRow, FilterTabs, Pagination, Table, Td, Th, THead, Tr, fa, 
 import { GATEWAY_LABEL, TRANSACTION_STATUS, type TransactionStatusKey } from '@/lib/order-meta';
 import { toman } from '@/lib/format';
 import { fDateTime, one, type SP } from '@/lib/admin/sales/shared';
+import { requireAdmin } from '@/lib/auth/admin';
 
 export const metadata: Metadata = { title: 'تراکنش‌های پرداخت' };
 
 const STATUSES = Object.keys(TRANSACTION_STATUS) as TransactionStatusKey[];
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const status = one(sp.status);
   const gateway = one(sp.gateway);

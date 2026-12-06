@@ -1,13 +1,13 @@
 import 'server-only';
 import type { OrderStatus, Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
+import { jalaliOf } from '@/lib/jalali';
 
 type Tx = Prisma.TransactionClient;
 
-/** Jalali year (e.g. 1405) for order codes */
+/** Jalali year in Iran time (e.g. 1405) for order codes */
 function jalaliYear(d = new Date()) {
-  const y = new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric' }).format(d);
-  return y.replace(/\D/g, '');
+  return String(jalaliOf(d).jy);
 }
 
 /** AL-1405-482193 — unique, hard to guess */

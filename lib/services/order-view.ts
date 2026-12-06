@@ -24,6 +24,7 @@ export function toOrderView(o: OrderRow): OrderView {
     paymentMethod: o.paymentMethod,
     items: o.items.map((i) => ({
       id: Number(i.id),
+      productId: i.productId === null ? null : Number(i.productId),
       productSlug: i.productSlug,
       name: i.productName,
       sku: i.sku,

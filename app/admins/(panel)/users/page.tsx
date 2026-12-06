@@ -1,17 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { Prisma } from '@prisma/client';
-import { UserPlus } from 'lucide-react';
 import { db } from '@/lib/db';
 import { AdminPageHeader } from '@/components/admin/ui';
-import { adminBtn } from '@/components/admin/styles';
+import { UserModalButton } from '@/components/admin/sales/user-form';
+import { createUserAction } from './actions';
 import { Badge, EmptyRow, FilterTabs, Pagination, SearchBar, Table, Td, Th, THead, Tr, fa, paging } from '@/components/admin/table';
 import { toman } from '@/lib/format';
 import { fDate, one, SALE_WHERE, type SP } from '@/lib/admin/sales/shared';
+import { requireAdmin } from '@/lib/auth/admin';
 
 export const metadata: Metadata = { title: 'کاربران' };
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const q = one(sp.q).trim();
   const state = one(sp.state);
@@ -39,12 +41,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       <AdminPageHeader
         title="کاربران"
         description="مشتریان ثبت‌نام‌کرده با شمارهٔ موبایل"
-        action={
-          <Link href="/admins/users/new" className={adminBtn('primary')}>
-            <UserPlus className="size-4" strokeWidth={1.8} />
-            کاربر جدید
-          </Link>
-        }
+        action={<UserModalButton action={createUserAction} />}
       />
       <FilterTabs
         active={state || 'all'}

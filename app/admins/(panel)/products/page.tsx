@@ -10,6 +10,7 @@ import { STATUS_LABEL, type ProductStatusKey } from '@/lib/admin/catalog/product
 import { AdminPageHeader, StockPill } from '@/components/admin/ui';
 import { Badge, EmptyRow, FilterTabs, Pagination, SearchBar, Table, Td, Th, THead, Tr, fa, paging } from '@/components/admin/table';
 import { adminBtn } from '@/components/admin/styles';
+import { mediaUrl } from '@/lib/media/types';
 
 export const metadata: Metadata = { title: 'محصولات' };
 
@@ -104,7 +105,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             const active = p.variants.filter((v) => v.isActive);
             const stock = active.reduce((s, v) => s + v.stock, 0);
             const low = active.filter((v) => v.stock <= settings.lowStockThreshold).length;
-            const img = p.images[0]?.media.url;
+            const img = p.images[0] ? mediaUrl(p.images[0].media.path) : undefined;
             return (
               <Tr key={p.id}>
                 <Td>

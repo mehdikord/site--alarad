@@ -1,5 +1,6 @@
 import 'server-only';
 import { db } from '@/lib/db';
+import { mediaUrl } from '@/lib/media/types';
 
 export interface CategoryOption {
   id: number;
@@ -12,6 +13,13 @@ export interface CategoryOption {
   productCount: number;
   childCount: number;
   image: string | null;
+  imageId: number | null;
+  imageBlur: string | null;
+  tagline: string;
+  description: string;
+  accent: string;
+  metaTitle: string;
+  metaDescription: string;
 }
 
 /** every category, depth-first ordered (parent → children) with depth for indented selects */
@@ -36,14 +44,41 @@ export async function categoryTreeOptions(): Promise<CategoryOption[]> {
         sortOrder: r.sortOrder,
         productCount: r._count.products,
         childCount: r._count.children,
-        image: r.image?.url ?? null,
+        image: r.image ? mediaUrl(r.image.path) : null,
+        imageId: r.imageId === null ? null : Number(r.imageId),
+        imageBlur: r.image?.blurDataUrl ?? null,
+        tagline: r.tagline ?? '',
+        description: r.description ?? '',
+        accent: r.accent ?? '',
+        metaTitle: r.metaTitle ?? '',
+        metaDescription: r.metaDescription ?? '',
       });
       walk(r.id, depth + 1);
     }
   };
   walk(null, 0);
   // orphans (shouldn't happen) appended at root
-  for (const r of rows) if (!seen.has(r.id)) out.push({ id: Number(r.id), parentId: null, name: r.name, slug: r.slug, depth: 0, isActive: r.isActive, sortOrder: r.sortOrder, productCount: r._count.products, childCount: r._count.children, image: r.image?.url ?? null });
+  for (const r of rows)
+    if (!seen.has(r.id))
+      out.push({
+        id: Number(r.id),
+        parentId: null,
+        name: r.name,
+        slug: r.slug,
+        depth: 0,
+        isActive: r.isActive,
+        sortOrder: r.sortOrder,
+        productCount: r._count.products,
+        childCount: r._count.children,
+        image: r.image ? mediaUrl(r.image.path) : null,
+        imageId: r.imageId === null ? null : Number(r.imageId),
+        imageBlur: r.image?.blurDataUrl ?? null,
+        tagline: r.tagline ?? '',
+        description: r.description ?? '',
+        accent: r.accent ?? '',
+        metaTitle: r.metaTitle ?? '',
+        metaDescription: r.metaDescription ?? '',
+      });
   return out;
 }
 

@@ -7,6 +7,11 @@ import { int, optStr, slugify, str } from '@/lib/admin/form-data';
 
 const faN = (n: number) => new Intl.NumberFormat('fa-IR').format(n);
 
+/** a swatch is only ever a CSS gradient of colours/percentages — never url(), var(), expressions… */
+const SWATCH_RE = /^(?:repeating-)?(?:linear|radial|conic)-gradient\([a-z0-9#%.,()\s-]+\)$/i;
+const swatchError = (v: string | null) =>
+  v && (v.length > 300 || !SWATCH_RE.test(v) || /url|var|expression|image|attr|calc|env/i.test(v)) ? 'فقط گرادیان CSS ساده (linear-gradient(…)) مجاز است.' : null;
+
 const keyOf = (v: string) => v.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 
 /* ── colours ── */
@@ -20,10 +25,13 @@ export async function saveColor(_p: ActionState, fd: FormData): Promise<ActionSt
   if (!key) errors.key = 'کلید لاتین (مثل cream) لازم است.';
   if (name.length < 1) errors.name = 'نام رنگ را وارد کنید.';
   if (!/^#[0-9A-F]{6}([0-9A-F]{2})?$/.test(hex)) errors.hex = 'کد رنگ باید به شکل ‎#RRGGBB باشد.';
+  const swatch = optStr(fd, 'swatch');
+  const sErr = swatchError(swatch);
+  if (sErr) errors.swatch = sErr;
   const clash = key ? await db.color.findUnique({ where: { key } }) : null;
   if (clash && clash.id !== id) errors.key = 'این کلید قبلاً استفاده شده است.';
   if (Object.keys(errors).length) return fail('اطلاعات رنگ را بررسی کنید.', errors);
-  const data = { key, name, hex, swatch: optStr(fd, 'swatch'), sortOrder: int(fd, 'sortOrder') };
+  const data = { key, name, hex, swatch, sortOrder: int(fd, 'sortOrder') };
   if (id) await db.color.update({ where: { id }, data });
   else await db.color.create({ data });
   return ok(id ? `رنگ «${name}» ذخیره شد.` : `رنگ «${name}» اضافه شد.`);

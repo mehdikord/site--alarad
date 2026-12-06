@@ -6,6 +6,7 @@ export interface CardImage {
 }
 
 export interface ProductCardData {
+  id: string;
   slug: string;
   name: string;
   subtitle?: string;
@@ -50,6 +51,7 @@ export function toCardData(p: Product): ProductCardData {
   for (const c of p.colors) if (p.palette[c]) palette[c] = p.palette[c];
 
   return {
+    id: String(p.id),
     slug: p.slug,
     name: p.name,
     subtitle: p.subtitle,

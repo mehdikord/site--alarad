@@ -16,7 +16,7 @@ const labelBase =
 
 export const Input = React.forwardRef<
   HTMLInputElement,
-  React.InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string; ltr?: boolean; prefix?: React.ReactNode }
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix'> & { label: string; error?: string; hint?: string; ltr?: boolean; prefix?: React.ReactNode }
 >(function Input({ label, error, hint, className, id, ltr, prefix, ...props }, ref) {
   const autoId = React.useId();
   const inputId = id ?? autoId;
@@ -39,7 +39,7 @@ export const Input = React.forwardRef<
           )}
           {...props}
         />
-        <label htmlFor={inputId} className={labelBase}>
+        <label htmlFor={inputId} className={cn(labelBase, prefix && 'start-12')}>
           {label}
         </label>
         {prefix && <span className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-400">{prefix}</span>}

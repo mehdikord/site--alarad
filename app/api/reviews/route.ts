@@ -1,5 +1,5 @@
 import { db, toId } from '@/lib/db';
-import { bad, json, readJson } from '@/lib/http';
+import { bad, json, readJson, throttle } from '@/lib/http';
 import { getUser } from '@/lib/auth/user';
 import { getSettings } from '@/lib/settings';
 import { applyReviewToProduct } from '@/lib/services/reviews';
@@ -7,6 +7,8 @@ import { applyReviewToProduct } from '@/lib/services/reviews';
 export async function POST(req: Request) {
   const user = await getUser();
   if (!user) return bad('برای ثبت نظر ابتدا وارد حساب شوید.', 401);
+  const limited = await throttle('review-user', 10, 86_400, String(user.id));
+  if (limited) return limited;
   const b = await readJson<{ productId?: string; rating?: number; body?: string }>(req);
   const productId = toId(String(b.productId ?? ''));
   const rating = Math.round(Number(b.rating));

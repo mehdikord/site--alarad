@@ -10,10 +10,10 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const query = Object.fromEntries(url.searchParams.entries());
   const paymentId = toId(query.payment);
-  if (!paymentId) return await redirectTo(`/account`);
+  if (!paymentId) return await redirectTo(`/users/orders`);
   const result = await completePayment(paymentId, query);
   const code = result.code;
-  if (!code) return await redirectTo(`/account`);
+  if (!code) return await redirectTo(`/users/orders`);
   if (result.ok) return await redirectTo(`/checkout/success/${encodeURIComponent(code)}`);
   return await redirectTo(`/checkout/result/${encodeURIComponent(code)}?status=failed&message=${encodeURIComponent(result.message)}`);
 }

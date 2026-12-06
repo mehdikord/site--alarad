@@ -38,4 +38,8 @@ export const publicUser = (u: CurrentUser) => ({
   name: u.name ?? '',
   phone: u.phone,
   email: u.email ?? '',
+  nationalCode: u.nationalCode ?? '',
+  /** YYYY-MM-DD (Gregorian) or '' */
+  birthDate: u.birthDate ? u.birthDate.toISOString().slice(0, 10) : '',
+  memberSince: u.createdAt.toISOString(),
 });

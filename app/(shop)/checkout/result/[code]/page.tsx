@@ -19,7 +19,7 @@ export default async function PaymentResultPage({
   const user = await getUser();
   if (!user) return <LoginRequired title="برای ادامهٔ پرداخت وارد شوید" />;
   const order = await orderForUser(code, user.id);
-  if (!order) redirect('/account');
+  if (!order) redirect('/users/orders');
   if (order.paymentStatus === 'paid') redirect(`/checkout/success/${encodeURIComponent(code)}`);
   return <PaymentResult order={order} message={message ?? null} />;
 }

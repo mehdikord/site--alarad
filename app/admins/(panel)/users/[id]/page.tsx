@@ -5,15 +5,17 @@ import { MapPin } from 'lucide-react';
 import { db, toId } from '@/lib/db';
 import { AdminPageHeader, KpiCard, Panel } from '@/components/admin/ui';
 import { Badge, fa } from '@/components/admin/table';
-import { UserForm } from '@/components/admin/sales/user-form';
+import { UserModalButton } from '@/components/admin/sales/user-form';
 import { ORDER_STATUS, PAYMENT_STATUS } from '@/lib/order-meta';
 import { toman } from '@/lib/format';
 import { fDate, fDateTime, SALE_WHERE } from '@/lib/admin/sales/shared';
 import { updateUserAction } from '../actions';
+import { requireAdmin } from '@/lib/auth/admin';
 
 export const metadata: Metadata = { title: 'جزئیات کاربر' };
 
 export default async function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const userId = toId((await params).id);
   if (!userId) notFound();
   const user = await db.user.findUnique({
@@ -33,7 +35,18 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
       <AdminPageHeader
         title={user.name || 'کاربر بدون نام'}
         description={`${user.phone} · عضویت از ${fDate(user.createdAt)} · آخرین ورود ${fDate(user.lastLoginAt)}`}
-        action={user.isActive ? <Badge tone="bg-sage-100 text-sage-700">فعال</Badge> : <Badge>غیرفعال</Badge>}
+        action={
+          <div className="flex items-center gap-2">
+            {user.isActive ? (
+              <Badge dot tone="bg-sage-100 text-sage-700">
+                فعال
+              </Badge>
+            ) : (
+              <Badge dot>غیرفعال</Badge>
+            )}
+            <UserModalButton action={updateUserAction} user={{ id: Number(user.id), name: user.name ?? '', phone: user.phone, email: user.email ?? '', isActive: user.isActive }} />
+          </div>
+        }
       />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="کل سفارش‌ها" value={fa(user._count.orders)} />
@@ -44,14 +57,6 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
 
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
-          <Panel title="ویرایش اطلاعات">
-            <UserForm
-              action={updateUserAction}
-              user={{ id: Number(user.id), name: user.name ?? '', phone: user.phone, email: user.email ?? '', isActive: user.isActive }}
-              submit="ذخیرهٔ تغییرات"
-            />
-          </Panel>
-
           <Panel title="سفارش‌های کاربر">
             {user.orders.length === 0 ? (
               <p className="py-6 text-center text-[0.75rem] text-ink-400">این کاربر هنوز سفارشی ثبت نکرده است.</p>

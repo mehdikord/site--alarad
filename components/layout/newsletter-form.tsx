@@ -1,15 +1,17 @@
 'use client';
 
 import * as React from 'react';
-import { Check, ArrowLeft } from 'lucide-react';
+import { Check, ArrowLeft, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api, useUi } from '@/lib/store';
+import { cn } from '@/lib/utils';
 
-export function NewsletterForm() {
+export function NewsletterForm({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   const [email, setEmail] = React.useState('');
   const [done, setDone] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const notify = useUi((s) => s.notify);
+  const dark = tone === 'dark';
 
   return (
     <form
@@ -26,22 +28,36 @@ export function NewsletterForm() {
       }}
       className="relative"
     >
-      <div className="flex items-center gap-2 rounded-full border border-line bg-white p-1 transition-colors duration-300 focus-within:border-sage-400">
+      <div
+        className={cn(
+          'flex items-center gap-2 rounded-full border p-1.5 transition-all duration-300',
+          dark
+            ? 'border-white/12 bg-white/[0.06] focus-within:border-sage-300/60 focus-within:bg-white/[0.09]'
+            : 'border-line bg-white focus-within:border-sage-400',
+        )}
+      >
         <input
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           type="text"
           required
           placeholder="ایمیل یا شمارهٔ همراه"
-          aria-label="ایمیل برای خبرنامه"
-          className="h-9 min-w-0 flex-1 bg-transparent ps-3 text-[0.75rem] outline-none placeholder:text-ink-300"
+          aria-label="ایمیل یا شمارهٔ همراه برای خبرنامه"
+          className={cn(
+            'h-10 min-w-0 flex-1 bg-transparent ps-3.5 text-[0.8125rem] outline-none',
+            dark ? 'text-cream-50 placeholder:text-cream-200/40' : 'placeholder:text-ink-300',
+          )}
         />
         <button
           type="submit"
           aria-label="عضویت در خبرنامه"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-cream-50 transition-transform duration-300 hover:scale-105 active:scale-95"
+          className={cn(
+            'flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[0.75rem] font-medium transition-all duration-300 hover:gap-2.5 active:scale-95',
+            dark ? 'bg-cream-50 text-ink-900 hover:bg-white' : 'bg-ink-900 text-cream-50',
+          )}
         >
-          <ArrowLeft className="size-3.5" strokeWidth={2} />
+          {busy ? <Loader2 className="size-3.5 animate-spin" strokeWidth={2} /> : 'عضویت'}
+          {!busy && <ArrowLeft className="size-3.5" strokeWidth={2} />}
         </button>
       </div>
       <AnimatePresence>
@@ -50,10 +66,10 @@ export function NewsletterForm() {
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mt-2 flex items-center gap-1.5 text-[0.6875rem] text-sage-700"
+            className={cn('mt-2.5 flex items-center gap-1.5 text-[0.75rem]', dark ? 'text-sage-300' : 'text-sage-700')}
           >
-            <Check className="size-3" strokeWidth={2.5} />
-            ثبت شد؛ از تخفیف‌های آرام ما باخبر می‌شوید.
+            <Check className="size-3.5" strokeWidth={2.5} />
+            ثبت شد؛ از تخفیف‌ها و کالکشن‌های تازه باخبر می‌شوید.
           </motion.p>
         )}
       </AnimatePresence>

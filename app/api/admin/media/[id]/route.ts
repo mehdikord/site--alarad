@@ -1,34 +1,60 @@
-import { NextResponse } from 'next/server';
-import { db, toId } from '@/lib/db';
-import { getAdmin } from '@/lib/auth/admin';
-import { deleteMedia, toMediaDTO } from '@/lib/media';
+import { toId } from '@/lib/db';
+import { adminApi } from '@/lib/auth/admin';
+import { deleteMedia, getMedia, mediaUsage, moveMedia, renameMedia, toMediaDTO, updateMediaMeta } from '@/lib/media/service';
+import { folderParam, handleError, json, readJson } from '@/lib/media/api';
 
-const unauthorized = () => NextResponse.json({ ok: false, message: 'دسترسی غیرمجاز' }, { status: 401 });
+export const dynamic = 'force-dynamic';
 
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await getAdmin())) return unauthorized();
+type Ctx = { params: Promise<{ id: string }> };
+
+/** GET → file + where it is used */
+export async function GET(req: Request, { params }: Ctx) {
+  const auth = await adminApi(req);
+  if (auth instanceof Response) return auth;
   const id = toId((await params).id);
-  if (!id) return NextResponse.json({ ok: false, message: 'شناسه نامعتبر است.' }, { status: 400 });
-  const body = (await req.json().catch(() => ({}))) as { alt?: unknown; title?: unknown };
-  const clean = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 255) || null : undefined);
+  if (!id) return json({ ok: false, message: 'شناسه نامعتبر است.' }, 400);
   try {
-    const m = await db.media.update({
-      where: { id },
-      data: { alt: clean(body.alt), title: clean(body.title) },
-      include: { _count: { select: { productImages: true, categories: true } } },
-    });
-    return NextResponse.json({ ok: true, item: toMediaDTO(m), message: 'اطلاعات فایل ذخیره شد.' });
-  } catch {
-    return NextResponse.json({ ok: false, message: 'فایل پیدا نشد.' }, { status: 404 });
+    const [m, usage] = await Promise.all([getMedia(id), mediaUsage(id)]);
+    return json({ ok: true, item: toMediaDTO(m), usage });
+  } catch (e) {
+    return handleError(e, 'media:show');
   }
 }
 
-export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await getAdmin())) return unauthorized();
+/** PATCH { alt?, title?, caption?, fileName?, folderId? } */
+export async function PATCH(req: Request, { params }: Ctx) {
+  const auth = await adminApi(req);
+  if (auth instanceof Response) return auth;
   const id = toId((await params).id);
-  if (!id) return NextResponse.json({ ok: false, message: 'شناسه نامعتبر است.' }, { status: 400 });
-  const exists = await db.media.findUnique({ where: { id }, select: { id: true } });
-  if (!exists) return NextResponse.json({ ok: false, message: 'فایل پیدا نشد.' }, { status: 404 });
-  await deleteMedia(id);
-  return NextResponse.json({ ok: true, message: 'فایل حذف شد.' });
+  if (!id) return json({ ok: false, message: 'شناسه نامعتبر است.' }, 400);
+  const body = await readJson(req);
+  if (!body) return json({ ok: false, message: 'درخواست نامعتبر است.' }, 400);
+  try {
+    if ('alt' in body || 'title' in body || 'caption' in body) await updateMediaMeta(id, body);
+    if (typeof body.fileName === 'string') await renameMedia(id, body.fileName.replace(/\.[a-z0-9]{2,5}$/i, ''));
+    if ('folderId' in body) {
+      const folder = folderParam(body.folderId);
+      if (folder === undefined || folder === 'all') return json({ ok: false, message: 'پوشهٔ مقصد نامعتبر است.' }, 400);
+      await moveMedia([id], folder);
+    }
+    return json({ ok: true, item: toMediaDTO(await getMedia(id)), message: 'تغییرات فایل ذخیره شد.' });
+  } catch (e) {
+    return handleError(e, 'media:update');
+  }
+}
+
+/** DELETE ?force=1 (force only overrides inline-content references) */
+export async function DELETE(req: Request, { params }: Ctx) {
+  const auth = await adminApi(req);
+  if (auth instanceof Response) return auth;
+  const id = toId((await params).id);
+  if (!id) return json({ ok: false, message: 'شناسه نامعتبر است.' }, 400);
+  const force = new URL(req.url).searchParams.get('force') === '1';
+  try {
+    const res = await deleteMedia([id], force);
+    if (res.blocked.length) return json({ ok: false, message: `این فایل ${res.blocked[0].reason}`, blocked: res.blocked }, 409);
+    return json({ ok: true, message: 'فایل حذف شد.', deleted: res.deleted });
+  } catch (e) {
+    return handleError(e, 'media:delete');
+  }
 }

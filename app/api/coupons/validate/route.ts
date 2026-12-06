@@ -1,8 +1,11 @@
-import { bad, json, readJson } from '@/lib/http';
+import { bad, json, readJson, throttle } from '@/lib/http';
 import { checkCoupon } from '@/lib/services/pricing';
 import { getUser } from '@/lib/auth/user';
 
 export async function POST(req: Request) {
+  // stops brute-force guessing of coupon codes
+  const limited = await throttle('coupon-ip', 20, 15 * 60);
+  if (limited) return limited;
   const body = await readJson<{ code?: string; subtotal?: number }>(req);
   const user = await getUser();
   const subtotal = Math.max(0, Math.round(Number(body.subtotal) || 0));

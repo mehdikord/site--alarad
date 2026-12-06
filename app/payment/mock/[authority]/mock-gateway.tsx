@@ -77,7 +77,7 @@ export function MockGateway({
           <div className="p-5 text-center text-[0.8125rem] text-ink-500">
             این تراکنش قبلاً بسته شده است.
             <div className="mt-4">
-              <a href="/account" className="text-sage-700 underline underline-offset-4">بازگشت به حساب کاربری</a>
+              <a href="/users/orders" className="text-sage-700 underline underline-offset-4">بازگشت به حساب کاربری</a>
             </div>
           </div>
         ) : (

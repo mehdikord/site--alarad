@@ -8,6 +8,7 @@ import { AdminPageHeader, KpiCard } from '@/components/admin/ui';
 import { FilterTabs, Pagination, SearchBar, fa, paging } from '@/components/admin/table';
 import { InventoryTable } from '@/components/admin/catalog/inventory-table';
 import { saveStock } from './actions';
+import { mediaUrl } from '@/lib/media/types';
 
 export const metadata: Metadata = { title: 'موجودی انبار' };
 
@@ -98,7 +99,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
           id: Number(v.id),
           productId: Number(v.product.id),
           productName: v.product.name,
-          image: v.product.images[0]?.media.url ?? null,
+          image: (v.product.images[0] ? mediaUrl(v.product.images[0].media.path) : null),
           category: pathLabel(options, Number(v.product.categoryId)),
           colorName: v.color?.name ?? null,
           colorSwatch: v.color ? v.color.swatch || v.color.hex : null,

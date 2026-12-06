@@ -8,12 +8,13 @@ import { Badge, fa } from '@/components/admin/table';
 import { ORDER_STATUS, type OrderStatusKey } from '@/lib/order-meta';
 import { toman } from '@/lib/format';
 import { fDateTime, SALE_WHERE } from '@/lib/admin/sales/shared';
+import { requireAdmin } from '@/lib/auth/admin';
+import { addJalaliDays, faDigits, fromJalali, JALALI_MONTHS, todayJalali } from '@/lib/jalali';
 
 export const metadata: Metadata = { title: 'داشبورد' };
 
 const DAY = 86_400_000;
 const compact = new Intl.NumberFormat('fa-IR', { notation: 'compact', maximumFractionDigits: 1 });
-const dayLabel = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'short' });
 
 function change(current: number, previous: number) {
   if (previous === 0) return current > 0 ? { value: 'جدید', up: true } : undefined;
@@ -22,12 +23,16 @@ function change(current: number, previous: number) {
 }
 
 export default async function DashboardPage() {
+  await requireAdmin();
   const settings = await getSettings();
   const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  // calendar days are Iran days (Asia/Tehran), whatever the server's timezone
+  const jToday = todayJalali();
+  const today = fromJalali(jToday.jy, jToday.jm, jToday.jd);
   const d30 = new Date(now.getTime() - 30 * DAY);
   const d60 = new Date(now.getTime() - 60 * DAY);
-  const d14 = new Date(today.getTime() - 13 * DAY);
+  const days14 = Array.from({ length: 15 }, (_, i) => addJalaliDays(jToday, i - 13)); // 14 days + tomorrow (end bound)
+  const d14 = fromJalali(days14[0].jy, days14[0].jm, days14[0].jd);
 
   const [todayAgg, cur, prev, newCustomers, prevCustomers, waiting, shippedOpen, groups, recent, chartRows, topRaw, lowStock, pendingReviews] =
     await Promise.all([
@@ -63,14 +68,13 @@ export default async function DashboardPage() {
   const aov = orders30 ? Math.round(revenue30 / orders30) : 0;
   const prevAov = prev._count._all ? Math.round(prevRevenue / prev._count._all) : 0;
 
-  // 14-day chart buckets (local days)
-  const buckets = Array.from({ length: 14 }, (_, i) => {
-    const start = new Date(d14.getTime() + i * DAY);
-    return { start, label: dayLabel.format(start), value: 0 };
-  });
+  // 14-day chart buckets (Jalali days in Tehran)
+  const bounds = days14.map((d) => fromJalali(d.jy, d.jm, d.jd).getTime());
+  const buckets = days14.slice(0, 14).map((d) => ({ label: `${faDigits(d.jd)} ${JALALI_MONTHS[d.jm - 1]}`, value: 0 }));
   for (const r of chartRows) {
-    const idx = Math.floor((r.createdAt.getTime() - d14.getTime()) / DAY);
-    if (idx >= 0 && idx < 14) buckets[idx].value += r.total;
+    const t = r.createdAt.getTime();
+    const idx = bounds.findIndex((b, i) => i < 14 && t >= b && t < bounds[i + 1]);
+    if (idx >= 0) buckets[idx].value += r.total;
   }
   const chartTotal = buckets.reduce((s, b) => s + b.value, 0);
 

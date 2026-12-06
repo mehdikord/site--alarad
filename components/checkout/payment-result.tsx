@@ -73,7 +73,7 @@ export function PaymentResult({ order, message }: { order: OrderView; message: s
         )}
       </div>
       <p className="mt-6 text-[0.6875rem] text-ink-400">
-        <Link href={`/account/orders/${encodeURIComponent(order.code)}`} className="text-sage-700 underline underline-offset-4">
+        <Link href={`/users/orders/${encodeURIComponent(order.code)}`} className="text-sage-700 underline underline-offset-4">
           جزئیات سفارش
         </Link>{' '}
         · سفارش‌های پرداخت‌نشده پس از مدتی به‌طور خودکار لغو می‌شوند.

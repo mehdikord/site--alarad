@@ -11,10 +11,11 @@ export default function NotFound() {
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         {[
-          { href: '/shop/socks', label: 'جوراب' },
+          { href: '/shop/women-socks', label: 'جوراب زنانه' },
           { href: '/shop/tights', label: 'جوراب‌شلواری' },
-          { href: '/shop/hair', label: 'اکسسوری مو' },
-          { href: '/shop/underwear', label: 'شورت' },
+          { href: '/shop/accessories', label: 'اکسسوری' },
+          { href: '/shop/underwear', label: 'لباس زیر' },
+          { href: '/shop/slippers', label: 'پاپوش' },
         ].map((l) => (
           <Link
             key={l.href}

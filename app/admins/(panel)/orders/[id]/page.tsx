@@ -14,12 +14,14 @@ import {
 import { toman } from '@/lib/format';
 import { fDateTime } from '@/lib/admin/sales/shared';
 import { changeStatusAction, saveAdminNoteAction, saveShipmentAction } from '../actions';
+import { requireAdmin } from '@/lib/auth/admin';
 
 export const metadata: Metadata = { title: 'جزئیات سفارش' };
 
 const SHIP_OPTIONS = (Object.keys(SHIPMENT_STATUS) as ShipmentStatusKey[]).map((s) => ({ value: s, label: SHIPMENT_STATUS[s].label }));
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const orderId = toId((await params).id);
   if (!orderId) notFound();
   const order = await db.order.findUnique({

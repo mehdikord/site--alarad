@@ -3,6 +3,18 @@ import { cache } from 'react';
 import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import type { CategoryNode, ColorOption, Product, ProductImage, Review, SizeOption } from '@/lib/types';
+import { mediaUrl } from '@/lib/media/types';
+import { excerptOf, isEmptyHtml } from '@/lib/content/sanitize';
+import { displaySpecValue, type ProductSpecRow } from '@/lib/specs';
+import type { SpecFacet } from '@/lib/shop';
+
+/** short intro paragraphs: the admin's «معرفی کوتاه», else the start of the rich description */
+function introOf(short: string | null, html: string | null) {
+  const paras = (short ?? '').split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+  if (paras.length) return paras;
+  const text = html ? excerptOf(html, 320) : '';
+  return text ? [text] : [];
+}
 
 /* ───────────────────────────── categories ───────────────────────────── */
 
@@ -36,7 +48,7 @@ const loadCategories = cache(async () => {
     name: c.name,
     tagline: c.tagline ?? '',
     description: c.description ?? '',
-    image: c.image?.url ?? null,
+    image: (c.image ? mediaUrl(c.image.path) : null),
     imageBlur: c.image?.blurDataUrl ?? null,
     accent: c.accent,
     sortOrder: c.sortOrder,
@@ -125,9 +137,56 @@ const productInclude = {
   variants: { where: { isActive: true }, include: { color: true, size: true } },
   tags: { include: { tag: true } },
   category: true,
+  video: { select: { path: true, type: true } },
+  specValues: { include: { spec: true, options: { include: { option: true } } } },
 } satisfies Prisma.ProductInclude;
 
 type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
+
+/* ───────────────────────────── specs ───────────────────────────── */
+
+/** category id → ids of its specs incl. the inherited ones (memoised per request) */
+const loadSpecResolver = cache(async () => {
+  const cats = await db.category.findMany({ select: { id: true, parentId: true, specs: { select: { specId: true } } } });
+  const byId = new Map(cats.map((c) => [Number(c.id), { parentId: c.parentId === null ? null : Number(c.parentId), specIds: c.specs.map((s) => Number(s.specId)) }]));
+  const memo = new Map<number, Set<number>>();
+  return (categoryId: number) => {
+    const hit = memo.get(categoryId);
+    if (hit) return hit;
+    const out = new Set<number>();
+    let cur = byId.get(categoryId);
+    for (let g = 0; cur && g < 30; g++) {
+      cur.specIds.forEach((id) => out.add(id));
+      cur = cur.parentId === null ? undefined : byId.get(cur.parentId);
+    }
+    memo.set(categoryId, out);
+    return out;
+  };
+});
+
+/** filled values of the specs that (still) belong to the product's category */
+function specRows(p: ProductRow, applicable: Set<number>): ProductSpecRow[] {
+  return p.specValues
+    .filter((v) => applicable.has(Number(v.specId)))
+    .sort((a, b) => a.spec.sortOrder - b.spec.sortOrder || Number(a.spec.id - b.spec.id))
+    .map((v) => {
+      const options = [...v.options].sort((a, b) => a.option.sortOrder - b.option.sortOrder || Number(a.option.id - b.option.id));
+      return {
+        id: Number(v.specId),
+        title: v.spec.title,
+        type: v.spec.type,
+        display: displaySpecValue(v.spec, {
+          text: v.valueText,
+          number: v.valueNumber === null ? null : Number(v.valueNumber),
+          bool: v.valueBoolean,
+          options: options.map((o) => o.option.value),
+        }),
+        optionIds: options.map((o) => Number(o.specOptionId)),
+        bool: v.valueBoolean,
+      };
+    })
+    .filter((r) => r.display !== '');
+}
 
 async function toProduct(p: ProductRow): Promise<Product> {
   const palette: Record<string, ColorOption> = {};
@@ -165,7 +224,7 @@ async function toProduct(p: ProductRow): Promise<Product> {
   }
 
   const images: ProductImage[] = p.images.map((im) => ({
-    src: im.media.url,
+    src: mediaUrl(im.media.path),
     blur: im.media.blurDataUrl ?? '',
     color: im.color?.key ?? null,
     alt: im.media.alt ?? p.name,
@@ -177,7 +236,9 @@ async function toProduct(p: ProductRow): Promise<Product> {
     slug: p.slug,
     name: p.name,
     subtitle: p.subtitle ?? '',
-    description: (p.description ?? '').split(/\n{2,}/).map((s) => s.trim()).filter(Boolean),
+    description: introOf(p.shortDescription, p.description),
+    descriptionHtml: p.description && !isEmptyHtml(p.description) ? p.description : null,
+    video: p.video && p.video.type === 'video' ? { src: mediaUrl(p.video.path), poster: images[0]?.src ?? null } : null,
     category: p.category.slug,
     categoryName: p.category.name,
     categoryPath: path.length ? path : [{ slug: p.category.slug, name: p.category.name }],
@@ -197,7 +258,7 @@ async function toProduct(p: ProductRow): Promise<Product> {
     images,
     palette,
     sizeMeta,
-    details: { material: p.material ?? '', care: p.care ?? '', origin: p.origin ?? '' },
+    specs: specRows(p, (await loadSpecResolver())(Number(p.categoryId))),
     rating: Number(p.rating),
     reviewCount: p.reviewCount,
     tags: p.tags.map((t) => t.tag.slug),
@@ -289,6 +350,36 @@ export const getFilterOptions = cache(async () => {
     sizes: [...sizeMap.values()],
   };
 });
+
+/** filterable select / checkbox specs, limited to the values that occur in `products` */
+export async function specFacets(products: Product[]): Promise<SpecFacet[]> {
+  const specs = await db.spec.findMany({
+    where: { isFilterable: true, type: { in: ['select', 'checkbox'] } },
+    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    include: { options: { orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] } },
+  });
+  const out: SpecFacet[] = [];
+  for (const s of specs) {
+    const id = Number(s.id);
+    const counts = new Map<string, number>();
+    for (const p of products) {
+      const row = p.specs.find((r) => r.id === id);
+      if (!row) continue;
+      const vals = s.type === 'select' ? row.optionIds.map(String) : row.bool === null ? [] : [row.bool ? '1' : '0'];
+      for (const v of vals) counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+    const options =
+      s.type === 'select'
+        ? s.options.map((o) => ({ value: String(o.id), label: o.value, count: counts.get(String(o.id)) ?? 0 }))
+        : [
+            { value: '1', label: 'بله', count: counts.get('1') ?? 0 },
+            { value: '0', label: 'خیر', count: counts.get('0') ?? 0 },
+          ];
+    const used = options.filter((o) => o.count > 0);
+    if (used.length) out.push({ id, title: s.title, type: s.type as SpecFacet['type'], options: used });
+  }
+  return out;
+}
 
 export async function getTags() {
   return db.tag.findMany({ orderBy: { id: 'asc' } });

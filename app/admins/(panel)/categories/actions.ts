@@ -4,8 +4,13 @@ import { revalidatePath } from 'next/cache';
 import { db, toId } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/admin';
 import { fail, ok, type ActionState } from '@/lib/admin/action';
-import { bool, id, int, optStr, slugify, str } from '@/lib/admin/form-data';
+import { bool, id, ids, int, optStr, slugify, str } from '@/lib/admin/form-data';
 import { categoryTreeOptions, descendantsOf } from '@/lib/admin/catalog/categories';
+
+function revalidateCatalog() {
+  revalidatePath('/admins/categories');
+  revalidatePath('/', 'layout'); // storefront menus / shop pages read categories
+}
 
 const faN = (n: number) => new Intl.NumberFormat('fa-IR').format(n);
 
@@ -43,7 +48,12 @@ export async function saveCategory(_prev: ActionState, fd: FormData): Promise<Ac
         errors.parentId = 'یک دسته نمی‌تواند زیرمجموعهٔ خودش یا فرزندانش باشد.';
     }
   }
-  if (imageId && !(await db.media.findUnique({ where: { id: imageId }, select: { id: true } }))) errors.imageId = 'تصویر انتخاب‌شده پیدا نشد.';
+  if (imageId) {
+    const media = await db.media.findUnique({ where: { id: imageId }, select: { type: true } });
+    if (!media) errors.imageId = 'تصویر انتخاب‌شده پیدا نشد.';
+    else if (media.type !== 'image') errors.imageId = 'فقط فایل تصویری را می‌توان به‌عنوان تصویر دسته انتخاب کرد.';
+  }
+  if (str(fd, 'accent') && !['sage', 'blush', 'cream'].includes(str(fd, 'accent'))) errors.accent = 'رنگ نامعتبر است.';
   if (Object.keys(errors).length) return fail('لطفاً خطاهای فرم را برطرف کنید.', errors);
 
   const slug = rawSlug || (await uniqueSlug(slugify(name), categoryId));
@@ -68,8 +78,8 @@ export async function saveCategory(_prev: ActionState, fd: FormData): Promise<Ac
   } else {
     await db.category.create({ data });
   }
-  revalidatePath('/admins/categories');
-  return ok(categoryId ? 'دسته‌بندی به‌روزرسانی شد.' : 'دسته‌بندی ساخته شد.', { redirect: '/admins/categories' });
+  revalidateCatalog();
+  return ok(categoryId ? 'دسته‌بندی به‌روزرسانی شد.' : 'دسته‌بندی ساخته شد.');
 }
 
 export async function deleteCategory(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -86,8 +96,8 @@ export async function deleteCategory(_prev: ActionState, fd: FormData): Promise<
   if (cat._count.products > 0)
     return fail(`«${cat.name}» ${faN(cat._count.products)} محصول دارد؛ ابتدا محصولات را به دستهٔ دیگری منتقل کنید.`);
   await db.category.delete({ where: { id: categoryId } });
-  revalidatePath('/admins/categories');
-  return ok('دسته‌بندی حذف شد.', { redirect: '/admins/categories' });
+  revalidateCatalog();
+  return ok('دسته‌بندی حذف شد.');
 }
 
 export async function toggleCategory(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -97,5 +107,28 @@ export async function toggleCategory(_prev: ActionState, fd: FormData): Promise<
   const cat = await db.category.findUnique({ where: { id: categoryId } });
   if (!cat) return fail('دسته پیدا نشد.');
   await db.category.update({ where: { id: categoryId }, data: { isActive: !cat.isActive } });
+  revalidateCatalog();
   return ok(cat.isActive ? 'دسته غیرفعال شد (زیردسته‌ها هم در فروشگاه پنهان می‌شوند).' : 'دسته فعال شد.');
+}
+
+/** set the specs attached directly to a category (sub-categories inherit them) */
+export async function saveCategorySpecs(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const categoryId = toId(str(fd, 'id'));
+  if (!categoryId) return fail('شناسه نامعتبر است.');
+  const cat = await db.category.findUnique({ where: { id: categoryId }, select: { id: true, name: true } });
+  if (!cat) return fail('دسته پیدا نشد.');
+  const specIds = [...new Set(ids(fd, 'specIds').map(String))].map((v) => BigInt(v));
+  if (specIds.length && (await db.spec.count({ where: { id: { in: specIds } } })) !== specIds.length)
+    return fail('برخی ویژگی‌ها حذف شده‌اند؛ صفحه را تازه کنید.');
+
+  await db.$transaction([
+    db.categorySpec.deleteMany({ where: { categoryId: cat.id, specId: { notIn: specIds } } }),
+    ...(specIds.length
+      ? [db.categorySpec.createMany({ data: specIds.map((specId) => ({ categoryId: cat.id, specId })), skipDuplicates: true })]
+      : []),
+  ]);
+  revalidateCatalog();
+  revalidatePath('/admins/specs');
+  return ok(specIds.length ? `${faN(specIds.length)} ویژگی به «${cat.name}» متصل است.` : `ویژگی‌های «${cat.name}» برداشته شد.`);
 }

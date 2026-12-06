@@ -1,27 +1,27 @@
-import { ActionForm, SubmitButton, TextField, Toggle } from '@/components/admin/form';
-import type { ActionState } from '@/lib/admin/action';
+'use client';
 
-export function UserForm({
-  action,
-  user,
-  submit,
-}: {
-  action: (p: ActionState, fd: FormData) => Promise<ActionState>;
-  user?: { id: number; name: string; phone: string; email: string; isActive: boolean };
-  submit: string;
-}) {
+import { Pencil, UserPlus } from 'lucide-react';
+import { ModalFormButton, TextField, Toggle, type Action } from '@/components/admin/form';
+
+export function UserModalButton({ action, user }: { action: Action; user?: { id: number; name: string; phone: string; email: string; isActive: boolean } }) {
   return (
-    <ActionForm action={action} className="grid gap-3 sm:grid-cols-2">
+    <ModalFormButton
+      action={action}
+      {...(user
+        ? { label: 'ویرایش اطلاعات', icon: <Pencil className="size-3.5" />, variant: 'outline' as const }
+        : { label: 'کاربر جدید', icon: <UserPlus className="size-4" strokeWidth={1.8} />, variant: 'primary' as const })}
+      title={user ? 'ویرایش اطلاعات کاربر' : 'کاربر جدید'}
+      description="کاربر با همین شمارهٔ موبایل می‌تواند با کد پیامکی وارد فروشگاه شود."
+      submitLabel={user ? 'ذخیره' : 'ساخت کاربر'}
+      modalSize="sm"
+    >
       {user && <input type="hidden" name="id" value={user.id} />}
-      <TextField name="name" label="نام و نام خانوادگی" defaultValue={user?.name} />
-      <TextField name="phone" label="شمارهٔ موبایل" defaultValue={user?.phone} ltr inputMode="tel" placeholder="09xxxxxxxxx" required />
-      <TextField name="email" type="email" label="ایمیل" defaultValue={user?.email} ltr />
-      <div className="flex items-end pb-2">
-        <Toggle name="isActive" label="حساب فعال" defaultChecked={user?.isActive ?? true} hint="کاربر غیرفعال نمی‌تواند وارد شود" />
+      <div className="grid gap-3">
+        <TextField name="name" label="نام و نام خانوادگی" defaultValue={user?.name} maxLength={255} autoComplete="off" data-autofocus />
+        <TextField name="phone" label="شمارهٔ موبایل" defaultValue={user?.phone} ltr inputMode="tel" placeholder="09xxxxxxxxx" required maxLength={20} autoComplete="off" />
+        <TextField name="email" type="email" label="ایمیل" defaultValue={user?.email} ltr maxLength={255} autoComplete="off" />
+        <Toggle name="isActive" label="حساب فعال" defaultChecked={user?.isActive ?? true} hint="کاربر غیرفعال نمی‌تواند وارد شود." />
       </div>
-      <div className="sm:col-span-2">
-        <SubmitButton>{submit}</SubmitButton>
-      </div>
-    </ActionForm>
+    </ModalFormButton>
   );
 }

@@ -2,26 +2,27 @@ import 'server-only';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { NextResponse } from 'next/server';
 import { db, toId } from '@/lib/db';
 import { ADMIN_COOKIE, signSession, verifySession } from '@/lib/auth/jwt';
+import { isSameOrigin } from '@/lib/security/request';
 
 const MAX_AGE = 60 * 60 * 12; // 12h
 
-/** password stamp — changing the password invalidates every older admin token */
-export const passwordStamp = (hash: string) => {
-  let h = 0;
-  for (let i = 0; i < hash.length; i++) h = (Math.imul(31, h) + hash.charCodeAt(i)) | 0;
-  return Math.abs(h);
-};
-
-export async function startAdminSession(admin: { id: bigint; password: string }) {
-  const token = await signSession({ sub: admin.id.toString(), kind: 'admin', v: passwordStamp(admin.password) }, MAX_AGE);
+/**
+ * The token carries the admin's `session_version`; bumping that column
+ * (password change, deactivation, "sign out everywhere") instantly invalidates
+ * every token issued before.
+ */
+export async function startAdminSession(admin: { id: bigint; sessionVersion: number }) {
+  const token = await signSession({ sub: admin.id.toString(), kind: 'admin', v: admin.sessionVersion }, MAX_AGE);
   (await cookies()).set(ADMIN_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge: MAX_AGE,
+    priority: 'high',
   });
 }
 
@@ -35,8 +36,8 @@ export const getAdmin = cache(async () => {
   const session = await verifySession(token, 'admin');
   const id = toId(session?.sub);
   if (!session || !id) return null;
-  const admin = await db.admin.findUnique({ where: { id } });
-  if (!admin || !admin.isActive || passwordStamp(admin.password) !== session.v) return null;
+  const admin = await db.admin.findUnique({ where: { id }, select: { id: true, name: true, phone: true, isActive: true, sessionVersion: true } });
+  if (!admin || !admin.isActive || admin.sessionVersion !== session.v) return null;
   return { id: admin.id, name: admin.name, phone: admin.phone };
 });
 
@@ -46,5 +47,17 @@ export type CurrentAdmin = NonNullable<Awaited<ReturnType<typeof getAdmin>>>;
 export async function requireAdmin(): Promise<CurrentAdmin> {
   const admin = await getAdmin();
   if (!admin) redirect('/admins/login');
+  return admin;
+}
+
+/**
+ * Guard for /api/admin/* route handlers: valid session + (for mutations) same-origin.
+ *   const auth = await adminApi(req); if (auth instanceof Response) return auth;
+ */
+export async function adminApi(req: Request): Promise<CurrentAdmin | Response> {
+  if (req.method !== 'GET' && req.method !== 'HEAD' && !isSameOrigin(req))
+    return NextResponse.json({ ok: false, message: 'درخواست از مبدأ نامعتبر ارسال شده است.' }, { status: 403 });
+  const admin = await getAdmin();
+  if (!admin) return NextResponse.json({ ok: false, message: 'نشست شما منقضی شده است؛ دوباره وارد شوید.' }, { status: 401 });
   return admin;
 }

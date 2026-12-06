@@ -8,6 +8,8 @@ import { adminInput } from '@/components/admin/styles';
 import { ORDER_STATUS, PAYMENT_METHOD_LABEL, PAYMENT_STATUS, type OrderStatusKey, type PaymentStatusKey } from '@/lib/order-meta';
 import { toman } from '@/lib/format';
 import { dayEnd, dayStart, fDateTime, one, type SP } from '@/lib/admin/sales/shared';
+import { requireAdmin } from '@/lib/auth/admin';
+import { JalaliDatePicker } from '@/components/admin/date-picker';
 
 export const metadata: Metadata = { title: 'سفارش‌ها' };
 
@@ -15,12 +17,14 @@ const STATUSES = Object.keys(ORDER_STATUS) as OrderStatusKey[];
 const PAY = Object.keys(PAYMENT_STATUS) as PaymentStatusKey[];
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const status = one(sp.status);
   const pay = one(sp.pay);
   const q = one(sp.q).trim();
-  const from = one(sp.from);
-  const to = one(sp.to);
+  const valid = (v: string) => (dayStart(v) ? v : '');
+  const from = valid(one(sp.from));
+  const to = valid(one(sp.to));
   const { page, skip, take } = paging(one(sp.page));
 
   const base: Prisma.OrderWhereInput = {};
@@ -79,8 +83,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             <option key={p} value={p}>{PAYMENT_STATUS[p].label}</option>
           ))}
         </select>
-        <input type="date" name="from" defaultValue={from} className={adminInput} aria-label="از تاریخ" title="از تاریخ" />
-        <input type="date" name="to" defaultValue={to} className={adminInput} aria-label="تا تاریخ" title="تا تاریخ" />
+        <JalaliDatePicker name="from" defaultValue={from} placeholder="از تاریخ" aria-label="از تاریخ" />
+        <JalaliDatePicker name="to" defaultValue={to} placeholder="تا تاریخ" aria-label="تا تاریخ" />
         <div className="flex gap-2">
           <button className="h-10 flex-1 rounded-lg bg-ink-900 px-4 text-[0.8125rem] text-cream-50 hover:bg-ink-800">فیلتر</button>
           {(q || pay || from || to) && (

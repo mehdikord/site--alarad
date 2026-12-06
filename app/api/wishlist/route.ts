@@ -1,6 +1,7 @@
 import { db, toId } from '@/lib/db';
 import { bad, json, readJson } from '@/lib/http';
 import { getUser } from '@/lib/auth/user';
+import { mediaUrl } from '@/lib/media/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export async function GET() {
       slug: w.product.slug,
       name: w.product.name,
       price: w.product.price,
-      image: w.product.images[0]?.media.url ?? null,
+      image: (w.product.images[0] ? mediaUrl(w.product.images[0].media.path) : null),
     })),
   });
 }

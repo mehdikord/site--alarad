@@ -1,5 +1,6 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/admin';
 import { db } from '@/lib/db';
 import { fail, ok, type ActionState } from '@/lib/admin/action';
@@ -16,10 +17,12 @@ export async function saveProvinceAction(_p: ActionState, fd: FormData): Promise
   if (dup) return fail('استانی با این نام وجود دارد.', { name: 'تکراری است' });
   if (pid) {
     await db.province.update({ where: { id: pid }, data: { name } });
+    revalidatePath('/admins/locations', 'layout');
     return ok('نام استان ذخیره شد.');
   }
-  const p = await db.province.create({ data: { name } });
-  return ok('استان اضافه شد.', { redirect: `/admins/locations/${p.id}` });
+  await db.province.create({ data: { name } });
+  revalidatePath('/admins/locations');
+  return ok('استان اضافه شد.');
 }
 
 export async function deleteProvinceAction(_p: ActionState, fd: FormData): Promise<ActionState> {
@@ -30,7 +33,8 @@ export async function deleteProvinceAction(_p: ActionState, fd: FormData): Promi
   if (addresses || orders) return fail('این استان در نشانی‌ها یا سفارش‌ها استفاده شده و قابل حذف نیست.');
   const cityUse = await db.city.count({ where: { provinceId: pid, OR: [{ addresses: { some: {} } }, { orders: { some: {} } }] } });
   if (cityUse) return fail('شهرهای این استان در نشانی‌ها یا سفارش‌ها استفاده شده‌اند.');
-  await db.province.delete({ where: { id: pid } });
+  await db.$transaction([db.shippingMethodProvince.deleteMany({ where: { provinceId: pid } }), db.city.deleteMany({ where: { provinceId: pid } }), db.province.delete({ where: { id: pid } })]);
+  revalidatePath('/admins/locations');
   return ok('استان و شهرهایش حذف شدند.', { redirect: '/admins/locations' });
 }
 
@@ -41,10 +45,12 @@ export async function saveCityAction(_p: ActionState, fd: FormData): Promise<Act
   const name = str(fd, 'name');
   if (!provinceId) return fail('استان نامعتبر است.');
   if (!validName(name)) return fail('نام شهر را درست وارد کنید.', { name: '۲ تا ۱۰۰ کاراکتر' });
+  if (!(await db.province.findUnique({ where: { id: provinceId }, select: { id: true } }))) return fail('استان پیدا نشد.');
   const dup = await db.city.findFirst({ where: { provinceId, name, ...(cid ? { id: { not: cid } } : {}) } });
   if (dup) return fail('این شهر در این استان وجود دارد.', { name: 'تکراری است' });
   if (cid) await db.city.update({ where: { id: cid }, data: { name } });
   else await db.city.create({ data: { provinceId, name } });
+  revalidatePath(`/admins/locations/${provinceId}`);
   return ok(cid ? 'نام شهر ذخیره شد.' : 'شهر اضافه شد.');
 }
 

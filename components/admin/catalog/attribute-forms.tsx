@@ -1,134 +1,168 @@
 'use client';
 
 import * as React from 'react';
-import { Trash2 } from 'lucide-react';
-import { ActionForm, SubmitButton, ConfirmAction, adminInput, useFieldError } from '@/components/admin/form';
+import { Pencil, Plus } from 'lucide-react';
+import { ModalFormButton, TextField, type Action } from '@/components/admin/form';
+import { adminInput } from '@/components/admin/styles';
 import { cn } from '@/lib/utils';
-import type { ActionState } from '@/lib/admin/action';
 
-type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
+type Variant = 'create' | 'edit';
 
-function Cell({ name, className, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { name: string }) {
-  const error = useFieldError(name);
-  return (
-    <div className={className}>
-      <input name={name} {...props} className={cn(adminInput, 'h-9', error && 'border-blush-300')} title={error} />
-      {error && <p className="mt-0.5 text-[0.625rem] text-blush-500">{error}</p>}
-    </div>
-  );
+function trigger(variant: Variant, createLabel: string) {
+  return variant === 'create'
+    ? { label: createLabel, icon: <Plus className="size-4" />, variant: 'primary' as const, size: 'md' as const }
+    : { label: 'ویرایش', icon: <Pencil className="size-3.5" />, variant: 'outline' as const, size: 'xs' as const };
 }
 
-/* ── colour row (also used for "new") ── */
-export function ColorRow({
-  value,
-  save,
-  remove,
-}: {
-  value?: { id: number; key: string; name: string; hex: string; swatch: string; sortOrder: number; usage: number };
-  save: Action;
-  remove: Action;
-}) {
+/* ── colour ── */
+export interface ColorValue {
+  id: number;
+  key: string;
+  name: string;
+  hex: string;
+  swatch: string;
+  sortOrder: number;
+}
+
+export function ColorModalButton({ value, save }: { value?: ColorValue; save: Action }) {
   const [hex, setHex] = React.useState(value?.hex ?? '#E3D5C3');
   const [swatch, setSwatch] = React.useState(value?.swatch ?? '');
   const valid = /^#[0-9a-fA-F]{6}$/.test(hex);
   return (
-    <div className="flex flex-wrap items-start gap-2 border-b border-line-soft px-3 py-2.5 last:border-0">
-      <ActionForm action={save} resetOnSuccess={!value} className="flex flex-1 flex-wrap items-start gap-2">
-        {value && <input type="hidden" name="id" value={value.id} />}
+    <ModalFormButton
+      {...trigger(value ? 'edit' : 'create', 'رنگ جدید')}
+      action={save}
+      title={value ? `ویرایش رنگ «${value.name}»` : 'رنگ جدید'}
+      description="کلید لاتین در نشانی فیلترهای فروشگاه استفاده می‌شود (مثلاً ?color=cream)."
+      submitLabel={value ? 'ذخیره' : 'افزودن رنگ'}
+      modalSize="md"
+    >
+      {value && <input type="hidden" name="id" value={value.id} />}
+      <div className="mb-5 flex items-center gap-4 rounded-2xl bg-cream-100 p-4">
         <span
-          className="mt-0.5 size-8 shrink-0 rounded-full border border-white shadow-[0_1px_3px_rgba(58,50,44,.25)]"
-          style={{ background: swatch || hex }}
+          className="size-14 shrink-0 rounded-full border-2 border-white shadow-[0_2px_8px_rgba(58,50,44,.18)]"
+          style={{ backgroundColor: valid ? hex : undefined, backgroundImage: swatch.includes('gradient(') ? swatch : undefined }}
           aria-hidden
         />
-        <Cell name="name" defaultValue={value?.name} placeholder="نام رنگ (کرم)" className="w-32" />
-        <Cell name="key" defaultValue={value?.key} placeholder="key (cream)" dir="ltr" className="w-28" />
-        <div className="flex items-center gap-1">
-          <input type="color" value={valid ? hex : '#000000'} onChange={(e) => setHex(e.target.value.toUpperCase())} className="h-9 w-9 cursor-pointer rounded-lg border border-line bg-white p-1" aria-label="انتخاب رنگ" />
-          <Cell name="hex" value={hex} onChange={(e) => setHex(e.target.value)} dir="ltr" className="w-24" />
+        <p className="text-[0.75rem] leading-6 text-ink-500">پیش‌نمایش نمونه‌رنگ همان‌طور که روی کارت محصول نمایش داده می‌شود.</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <TextField name="name" label="نام رنگ" defaultValue={value?.name} placeholder="کرم" required maxLength={100} data-autofocus />
+        <TextField name="key" label="کلید لاتین" defaultValue={value?.key} placeholder="cream" ltr required maxLength={50} />
+        <div>
+          <label className="mb-1.5 block text-[0.75rem] font-medium text-ink-700">کد رنگ</label>
+          <div className="flex gap-2">
+            <input
+              type="color"
+              value={valid ? hex : '#000000'}
+              onChange={(e) => setHex(e.target.value.toUpperCase())}
+              className="h-10 w-12 shrink-0 cursor-pointer rounded-xl border border-line bg-white p-1"
+              aria-label="انتخاب رنگ"
+            />
+            <HexInput value={hex} onChange={setHex} />
+          </div>
         </div>
-        <Cell name="swatch" value={swatch} onChange={(e) => setSwatch(e.target.value)} placeholder="linear-gradient(…) اختیاری" dir="ltr" className="min-w-40 flex-1" />
-        <Cell name="sortOrder" type="number" min={0} defaultValue={value?.sortOrder ?? 0} dir="ltr" className="w-16" />
-        <SubmitButton size="sm" className="mt-0.5" variant={value ? 'outline' : 'primary'}>
-          {value ? 'ذخیره' : 'افزودن'}
-        </SubmitButton>
-      </ActionForm>
-      {value && (
-        <div className="flex items-center gap-2 pt-1">
-          <span className="text-[0.625rem] text-ink-400">{value.usage ? `${new Intl.NumberFormat('fa-IR').format(value.usage)} تنوع` : 'بدون استفاده'}</span>
-          <ConfirmAction action={remove} fields={{ id: value.id }} confirm={`رنگ «${value.name}» حذف شود؟`}>
-            <Trash2 className="size-3.5" />
-          </ConfirmAction>
-        </div>
-      )}
-    </div>
+        <TextField name="sortOrder" type="number" min={0} max={100000} label="ترتیب" defaultValue={value?.sortOrder ?? 0} ltr />
+        <TextField
+          name="swatch"
+          label="گرادیان (اختیاری)"
+          value={swatch}
+          onChange={(e) => setSwatch(e.target.value)}
+          placeholder="linear-gradient(135deg, #E3D5C3, #B9A58C)"
+          ltr
+          maxLength={300}
+          className="sm:col-span-2"
+          hint="برای رنگ‌های چندتایی یا طرح‌دار؛ فقط linear / radial / conic gradient."
+        />
+      </div>
+    </ModalFormButton>
   );
 }
 
-/* ── size row ── */
-export function SizeRow({
-  value,
-  defaultGroup,
-  save,
-  remove,
-}: {
-  value?: { id: number; sizeGroup: string; key: string; label: string; note: string; sortOrder: number; usage: number };
-  defaultGroup?: string;
-  save: Action;
-  remove: Action;
-}) {
+function HexInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="flex flex-wrap items-start gap-2 border-b border-line-soft px-3 py-2.5 last:border-0">
-      <ActionForm action={save} resetOnSuccess={!value} className="flex flex-1 flex-wrap items-start gap-2">
-        {value && <input type="hidden" name="id" value={value.id} />}
-        <Cell name="sizeGroup" defaultValue={value?.sizeGroup ?? defaultGroup} placeholder="گروه (tights)" dir="ltr" className="w-28" />
-        <Cell name="key" defaultValue={value?.key} placeholder="key (m)" dir="ltr" className="w-24" />
-        <Cell name="label" defaultValue={value?.label} placeholder="برچسب (M)" className="w-28" />
-        <Cell name="note" defaultValue={value?.note} placeholder="راهنما (قد ۱۶۰ تا ۱۷۰)" className="min-w-40 flex-1" />
-        <Cell name="sortOrder" type="number" min={0} defaultValue={value?.sortOrder ?? 0} dir="ltr" className="w-16" />
-        <SubmitButton size="sm" className="mt-0.5" variant={value ? 'outline' : 'primary'}>
-          {value ? 'ذخیره' : 'افزودن'}
-        </SubmitButton>
-      </ActionForm>
-      {value && (
-        <div className="flex items-center gap-2 pt-1">
-          <span className="text-[0.625rem] text-ink-400">{value.usage ? `${new Intl.NumberFormat('fa-IR').format(value.usage)} تنوع` : 'بدون استفاده'}</span>
-          <ConfirmAction action={remove} fields={{ id: value.id }} confirm={`سایز «${value.label}» حذف شود؟`}>
-            <Trash2 className="size-3.5" />
-          </ConfirmAction>
-        </div>
-      )}
-    </div>
+    <input
+      name="hex"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      dir="ltr"
+      maxLength={9}
+      aria-label="کد هگز"
+      className={cn(adminInput, 'text-left font-mono')}
+    />
   );
 }
 
-/* ── tag row ── */
-export function TagRow({
-  value,
-  save,
-  remove,
-}: {
-  value?: { id: number; name: string; slug: string; usage: number };
-  save: Action;
-  remove: Action;
-}) {
+/* ── size ── */
+export interface SizeValue {
+  id: number;
+  sizeGroup: string;
+  key: string;
+  label: string;
+  note: string;
+  sortOrder: number;
+}
+
+export function SizeModalButton({ value, save, groups, defaultGroup }: { value?: SizeValue; save: Action; groups: string[]; defaultGroup?: string }) {
+  const listId = React.useId();
   return (
-    <div className="flex flex-wrap items-start gap-2 border-b border-line-soft px-3 py-2.5 last:border-0">
-      <ActionForm action={save} resetOnSuccess={!value} className="flex flex-1 flex-wrap items-start gap-2">
-        {value && <input type="hidden" name="id" value={value.id} />}
-        <Cell name="name" defaultValue={value?.name} placeholder="نام برچسب (هدیه)" className="w-40" />
-        <Cell name="slug" defaultValue={value?.slug} placeholder="slug (gift)" dir="ltr" className="w-40" />
-        <SubmitButton size="sm" className="mt-0.5" variant={value ? 'outline' : 'primary'}>
-          {value ? 'ذخیره' : 'افزودن'}
-        </SubmitButton>
-      </ActionForm>
-      {value && (
-        <div className="flex items-center gap-2 pt-1">
-          <span className="text-[0.625rem] text-ink-400">{new Intl.NumberFormat('fa-IR').format(value.usage)} محصول</span>
-          <ConfirmAction action={remove} fields={{ id: value.id }} confirm={`برچسب «${value.name}» حذف و از محصولات برداشته شود؟`}>
-            <Trash2 className="size-3.5" />
-          </ConfirmAction>
-        </div>
-      )}
-    </div>
+    <ModalFormButton
+      {...trigger(value ? 'edit' : 'create', 'سایز جدید')}
+      action={save}
+      title={value ? `ویرایش سایز «${value.label}»` : 'سایز جدید'}
+      description="هر محصول از یک گروه سایز استفاده می‌کند؛ سایزها در هر گروه با «ترتیب» مرتب می‌شوند."
+      submitLabel={value ? 'ذخیره' : 'افزودن سایز'}
+      modalSize="md"
+    >
+      {value && <input type="hidden" name="id" value={value.id} />}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <TextField
+          name="sizeGroup"
+          label="گروه سایز"
+          defaultValue={value?.sizeGroup ?? defaultGroup}
+          placeholder="tights"
+          ltr
+          required
+          maxLength={50}
+          list={listId}
+          hint="گروه موجود را انتخاب یا گروه تازه‌ای بنویسید."
+        />
+        <datalist id={listId}>
+          {groups.map((g) => (
+            <option key={g} value={g} />
+          ))}
+        </datalist>
+        <TextField name="key" label="کلید لاتین" defaultValue={value?.key} placeholder="m" ltr required maxLength={50} data-autofocus />
+        <TextField name="label" label="برچسب نمایشی" defaultValue={value?.label} placeholder="M" required maxLength={50} />
+        <TextField name="sortOrder" type="number" min={0} max={100000} label="ترتیب" defaultValue={value?.sortOrder ?? 0} ltr />
+        <TextField name="note" label="راهنمای سایز" defaultValue={value?.note} placeholder="قد ۱۶۰ تا ۱۷۰ سانتی‌متر" maxLength={255} className="sm:col-span-2" />
+      </div>
+    </ModalFormButton>
+  );
+}
+
+/* ── tag ── */
+export interface TagValue {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export function TagModalButton({ value, save }: { value?: TagValue; save: Action }) {
+  return (
+    <ModalFormButton
+      {...trigger(value ? 'edit' : 'create', 'برچسب جدید')}
+      action={save}
+      title={value ? `ویرایش برچسب «${value.name}»` : 'برچسب جدید'}
+      description="برچسب‌ها برای فیلترهای ویژهٔ فروشگاه (تازه‌ها، پرفروش‌ها، هدیه…) استفاده می‌شوند."
+      submitLabel={value ? 'ذخیره' : 'افزودن برچسب'}
+      modalSize="sm"
+    >
+      {value && <input type="hidden" name="id" value={value.id} />}
+      <div className="grid gap-3">
+        <TextField name="name" label="نام برچسب" defaultValue={value?.name} placeholder="هدیه" required maxLength={100} data-autofocus />
+        <TextField name="slug" label="نامک" defaultValue={value?.slug} placeholder="gift" ltr maxLength={120} hint="خالی = از روی نام ساخته می‌شود." />
+      </div>
+    </ModalFormButton>
   );
 }

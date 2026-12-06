@@ -1,22 +1,29 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { db } from '@/lib/db';
 import { AdminPageHeader, Panel } from '@/components/admin/ui';
 import { ActionForm, SubmitButton, TextArea, TextField, Toggle } from '@/components/admin/form';
 import { Badge } from '@/components/admin/table';
 import { GATEWAY_LABEL } from '@/lib/order-meta';
 import { saveSettingsAction } from './actions';
+import { requireAdmin } from '@/lib/auth/admin';
 
 export const metadata: Metadata = { title: 'تنظیمات فروشگاه' };
 
 const GROUPS: Record<string, { title: string; description: string }> = {
-  general: { title: 'اطلاعات فروشگاه', description: 'نام، راه‌های تماس و ساعات پاسخ‌گویی' },
+  general: { title: 'اطلاعات فروشگاه', description: 'نام فروشگاه' },
   checkout: { title: 'خرید و پرداخت', description: 'مالیات، ارسال رایگان، کد سفارش و مهلت پرداخت' },
   inventory: { title: 'انبار', description: 'هشدارهای موجودی' },
   catalog: { title: 'کاتالوگ', description: 'رفتار نظرها و محصولات' },
 };
 
+const CONTENT_MANAGED = new Set(['store_phone', 'store_email', 'store_address', 'support_hours']);
+
 export default async function SettingsPage() {
-  const rows = await db.setting.findMany({ orderBy: { id: 'asc' } });
+  await requireAdmin();
+  // contact details and page content are edited on /admins/content
+  const rows = (await db.setting.findMany({ orderBy: { id: 'asc' } })).filter((r) => r.group !== 'content' && !CONTENT_MANAGED.has(r.key));
   const groups = [...new Set(rows.map((r) => r.group))].sort(
     (a, b) => Object.keys(GROUPS).indexOf(a) - Object.keys(GROUPS).indexOf(b),
   );
@@ -26,6 +33,16 @@ export default async function SettingsPage() {
   return (
     <>
       <AdminPageHeader title="تنظیمات فروشگاه" />
+      <Link
+        href="/admins/content?tab=contact"
+        className="group mb-4 flex items-center justify-between gap-3 rounded-2xl border border-sage-200 bg-sage-50 px-4 py-3 text-[0.75rem] leading-6 text-sage-700 transition-colors hover:border-sage-300 hover:bg-sage-100"
+      >
+        <span>تلفن، ایمیل، نشانی، ساعات پاسخ‌گویی، نقشه و شبکه‌های اجتماعی حالا در صفحهٔ «محتوای سایت» مدیریت می‌شوند.</span>
+        <span className="inline-flex shrink-0 items-center gap-1 font-medium">
+          محتوای سایت
+          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+        </span>
+      </Link>
       <ActionForm action={saveSettingsAction} className="space-y-4">
         {groups.map((g) => (
           <Panel key={g} title={GROUPS[g]?.title ?? g} description={GROUPS[g]?.description}>

@@ -1,16 +1,6 @@
+import { formatJalaliInstant } from '@/lib/jalali';
+
 const faNum = new Intl.NumberFormat('fa-IR');
-const faDate = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
-const faDateTime = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
 
 /** ۱۲۳٬۴۵۶ */
 export const num = (n: number) => faNum.format(n);
@@ -21,8 +11,10 @@ export const toman = (n: number) => `${faNum.format(Math.round(n))} تومان`;
 /** ۱۲۳٬۴۵۶ (short, for cards where «تومان» sits in the label) */
 export const money = (n: number) => faNum.format(Math.round(n));
 
-export const date = (iso: string) => faDate.format(new Date(iso));
-export const dateTime = (iso: string) => faDateTime.format(new Date(iso));
+/** «۱۴ آذر ۱۴۰۵» — Jalali, Iran time (same output on server and browser) */
+export const date = (iso: string) => formatJalaliInstant(iso);
+/** «۱۴ آذر ۱۴۰۵، ساعت ۱۳:۴۵» */
+export const dateTime = (iso: string) => formatJalaliInstant(iso, { time: true });
 
 /** «۲ روز پیش» — used in reviews */
 export function timeAgo(iso: string) {
@@ -58,3 +50,16 @@ export function normalizePhone(input: string) {
 
 export const isValidIranPhone = (input: string) => /^09\d{9}$/.test(normalizePhone(input));
 export const isValidPostal = (input: string) => /^\d{10}$/.test(toLatinDigits(input).replace(/\D/g, ''));
+
+/** Iranian national code (کد ملی) — 10 digits with a mod-11 check digit */
+export function isValidNationalCode(input: string) {
+  const d = toLatinDigits(input).replace(/\D/g, '');
+  if (!/^\d{10}$/.test(d) || /^(\d)\1{9}$/.test(d)) return false;
+  const check = Number(d[9]);
+  const sum = d
+    .slice(0, 9)
+    .split('')
+    .reduce((s, c, i) => s + Number(c) * (10 - i), 0);
+  const r = sum % 11;
+  return r < 2 ? check === r : check === 11 - r;
+}

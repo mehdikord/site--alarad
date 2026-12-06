@@ -7,10 +7,12 @@ import { adminBtn } from '@/components/admin/styles';
 import { Badge, EmptyRow, Pagination, SearchBar, Table, Td, Th, THead, Tr, fa, paging } from '@/components/admin/table';
 import { fDateTime, one, type SP } from '@/lib/admin/sales/shared';
 import { deleteSubscriberAction, toggleSubscriberAction } from './actions';
+import { requireAdmin } from '@/lib/auth/admin';
 
 export const metadata: Metadata = { title: 'خبرنامه' };
 
 export default async function NewsletterPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const q = one(sp.q).trim();
   const { page, skip, take } = paging(one(sp.page), 30);

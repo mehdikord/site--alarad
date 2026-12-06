@@ -77,6 +77,28 @@ enum TransactionStatus {
   refunded
 }
 
+enum MediaType {
+  image
+  video
+  audio
+  document
+  other
+}
+
+enum PostStatus {
+  draft
+  published
+  archived
+}
+
+/// how a product specification is filled in (like a form field)
+enum SpecType {
+  text // free text
+  number // numeric value (+ optional unit)
+  select // pick from predefined options (one or several)
+  checkbox // yes / no
+}
+
 enum ShipmentStatus {
   pending
   preparing
@@ -89,16 +111,20 @@ enum ShipmentStatus {
 
 /// system administrators — authenticate with phone + password
 model Admin {
-  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
-  name        String    @db.VarChar(255)
-  phone       String    @unique(map: "admins_phone_unique") @db.VarChar(20)
-  password    String    @db.VarChar(255)
-  isActive    Boolean   @default(true) @map("is_active")
-  lastLoginAt DateTime? @map("last_login_at") @db.Timestamp(0)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
-  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name           String    @db.VarChar(255)
+  phone          String    @unique(map: "admins_phone_unique") @db.VarChar(20)
+  password       String    @db.VarChar(255) // bcrypt hash
+  isActive       Boolean   @default(true) @map("is_active")
+  /// bumped on password change / "sign out everywhere" — invalidates every older session token
+  sessionVersion Int       @default(1) @map("session_version") @db.UnsignedInt
+  lastLoginAt    DateTime? @map("last_login_at") @db.Timestamp(0)
+  lastLoginIp    String?   @map("last_login_ip") @db.VarChar(45)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
   media           Media[]
+  posts           Post[]
   statusHistories OrderStatusHistory[]
   shipments       Shipment[]
 
@@ -111,6 +137,8 @@ model User {
   name            String?   @db.VarChar(255)
   phone           String    @unique(map: "users_phone_unique") @db.VarChar(20)
   email           String?   @db.VarChar(255)
+  nationalCode    String?   @map("national_code") @db.VarChar(10)
+  birthDate       DateTime? @map("birth_date") @db.Date
   isActive        Boolean   @default(true) @map("is_active")
   phoneVerifiedAt DateTime? @map("phone_verified_at") @db.Timestamp(0)
   lastLoginAt     DateTime? @map("last_login_at") @db.Timestamp(0)
@@ -140,6 +168,19 @@ model OtpCode {
 
   @@index([phone], map: "otp_codes_phone_index")
   @@map("otp_codes")
+}
+
+/// fixed-window throttle counters (login, OTP, reviews, newsletter …) — shared by every app instance
+model RateLimit {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  key       String   @unique(map: "rate_limits_key_unique") @db.VarChar(191)
+  hits      Int      @default(0) @db.UnsignedInt
+  resetAt   DateTime @map("reset_at") @db.Timestamp(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  @@index([resetAt], map: "rate_limits_reset_at_index")
+  @@map("rate_limits")
 }
 
 // ═════════════════════════════ geography ═════════════════════════════
@@ -201,31 +242,57 @@ model Address {
 
 // ═════════════════════════════ media library ═════════════════════════════
 
-/// every uploaded file (product photos, category covers, …) lives here
-model Media {
-  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
-  adminId      BigInt?  @map("admin_id") @db.UnsignedBigInt
-  disk         String   @default("uploads") @db.VarChar(32) // uploads | public
-  path         String   @db.VarChar(500)
-  url          String   @db.VarChar(500)
-  fileName     String   @map("file_name") @db.VarChar(255)
-  originalName String   @map("original_name") @db.VarChar(255)
-  mimeType     String   @map("mime_type") @db.VarChar(100)
-  size         Int      @default(0) @db.UnsignedInt // bytes
-  width        Int?     @db.UnsignedInt
-  height       Int?     @db.UnsignedInt
-  blurDataUrl  String?  @map("blur_data_url") @db.Text
-  alt          String?  @db.VarChar(255)
-  title        String?  @db.VarChar(255)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(0)
-  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+/// virtual folders of the media library — `path` is the object-key prefix in the bucket
+/// and the public URL prefix: folder "products/images" → https://site/products/images/<file>
+model MediaFolder {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  parentId  BigInt?  @map("parent_id") @db.UnsignedBigInt
+  name      String   @db.VarChar(100) // display name (may be Persian)
+  slug      String   @db.VarChar(100) // latin path segment
+  path      String   @unique(map: "media_folders_path_unique") @db.VarChar(255) // full prefix, e.g. products/images
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
+  parent   MediaFolder?  @relation("MediaFolderTree", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "media_folders_parent_id_foreign")
+  children MediaFolder[] @relation("MediaFolderTree")
+  media    Media[]
+
+  @@index([parentId], map: "media_folders_parent_id_index")
+  @@map("media_folders")
+}
+
+/// every uploaded file (product photos & videos, category covers, blog images, …)
+model Media {
+  id           BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  folderId     BigInt?   @map("folder_id") @db.UnsignedBigInt
+  adminId      BigInt?   @map("admin_id") @db.UnsignedBigInt
+  disk         String    @default("s3") @db.VarChar(32) // s3 (object storage) | public (bundled asset)
+  path         String    @unique(map: "media_path_unique") @db.VarChar(500) // object key = URL path, e.g. products/images/sock.webp
+  fileName     String    @map("file_name") @db.VarChar(255)
+  originalName String    @map("original_name") @db.VarChar(255)
+  extension    String    @db.VarChar(16)
+  mimeType     String    @map("mime_type") @db.VarChar(100)
+  type         MediaType @default(image)
+  size         BigInt    @default(0) @db.UnsignedBigInt // bytes
+  width        Int?      @db.UnsignedInt
+  height       Int?      @db.UnsignedInt
+  blurDataUrl  String?   @map("blur_data_url") @db.Text
+  alt          String?   @db.VarChar(255)
+  title        String?   @db.VarChar(255)
+  caption      String?   @db.VarChar(1000)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  folder        MediaFolder?   @relation(fields: [folderId], references: [id], onDelete: Restrict, map: "media_folder_id_foreign")
   admin         Admin?         @relation(fields: [adminId], references: [id], onDelete: SetNull, map: "media_admin_id_foreign")
   productImages ProductImage[]
+  productVideos Product[]      @relation("ProductVideo")
   categories    Category[]
+  postCovers    Post[]         @relation("PostCover")
 
+  @@index([folderId], map: "media_folder_id_index")
   @@index([adminId], map: "media_admin_id_index")
-  @@index([mimeType], map: "media_mime_type_index")
+  @@index([type], map: "media_type_index")
   @@map("media")
 }
 
@@ -248,10 +315,12 @@ model Category {
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
-  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "categories_parent_id_foreign")
-  children Category[] @relation("CategoryTree")
-  image    Media?     @relation(fields: [imageId], references: [id], onDelete: SetNull, map: "categories_image_id_foreign")
+  parent   Category?      @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "categories_parent_id_foreign")
+  children Category[]     @relation("CategoryTree")
+  image    Media?         @relation(fields: [imageId], references: [id], onDelete: SetNull, map: "categories_image_id_foreign")
   products Product[]
+  /// specification fields of products in this category (inherited by sub-categories)
+  specs    CategorySpec[]
 
   @@index([parentId], map: "categories_parent_id_index")
   @@index([imageId], map: "categories_image_id_index")
@@ -304,40 +373,44 @@ model Tag {
 }
 
 model Product {
-  id              BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
-  categoryId      BigInt        @map("category_id") @db.UnsignedBigInt
-  name            String        @db.VarChar(255)
-  slug            String        @unique(map: "products_slug_unique") @db.VarChar(191)
-  subtitle        String?       @db.VarChar(255)
-  description     String?       @db.Text
-  audience        Audience      @default(women)
-  price           Int           @db.UnsignedInt
-  compareAtPrice  Int?          @map("compare_at_price") @db.UnsignedInt
-  material        String?       @db.VarChar(255)
-  care            String?       @db.VarChar(255)
-  origin          String?       @db.VarChar(255)
-  highlights      Json?
-  status          ProductStatus @default(draft)
-  isFeatured      Boolean       @default(false) @map("is_featured")
-  rating          Decimal       @default(0) @db.Decimal(2, 1)
-  reviewCount     Int           @default(0) @map("review_count") @db.UnsignedInt
-  salesCount      Int           @default(0) @map("sales_count") @db.UnsignedInt
-  popularity      Int           @default(0) @db.UnsignedInt
-  metaTitle       String?       @map("meta_title") @db.VarChar(255)
-  metaDescription String?       @map("meta_description") @db.VarChar(500)
-  publishedAt     DateTime?     @map("published_at") @db.Timestamp(0)
-  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
-  updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+  id               BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  categoryId       BigInt        @map("category_id") @db.UnsignedBigInt
+  name             String        @db.VarChar(255)
+  slug             String        @unique(map: "products_slug_unique") @db.VarChar(191)
+  videoId          BigInt?       @map("video_id") @db.UnsignedBigInt
+  subtitle         String?       @db.VarChar(255)
+  /// plain-text intro shown next to the gallery
+  shortDescription String?       @map("short_description") @db.Text
+  /// full rich-text (sanitised HTML) description
+  description      String?       @db.LongText
+  audience         Audience      @default(women)
+  price            Int           @db.UnsignedInt
+  compareAtPrice   Int?          @map("compare_at_price") @db.UnsignedInt
+  highlights       Json?
+  status           ProductStatus @default(draft)
+  isFeatured       Boolean       @default(false) @map("is_featured")
+  rating           Decimal       @default(0) @db.Decimal(2, 1)
+  reviewCount      Int           @default(0) @map("review_count") @db.UnsignedInt
+  salesCount       Int           @default(0) @map("sales_count") @db.UnsignedInt
+  popularity       Int           @default(0) @db.UnsignedInt
+  metaTitle        String?       @map("meta_title") @db.VarChar(255)
+  metaDescription  String?       @map("meta_description") @db.VarChar(500)
+  publishedAt      DateTime?     @map("published_at") @db.Timestamp(0)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
-  category   Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict, map: "products_category_id_foreign")
+  category   Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict, map: "products_category_id_foreign")
+  video      Media?             @relation("ProductVideo", fields: [videoId], references: [id], onDelete: SetNull, map: "products_video_id_foreign")
   images     ProductImage[]
   variants   ProductVariant[]
   tags       ProductTag[]
   reviews    Review[]
   wishlists  Wishlist[]
   orderItems OrderItem[]
+  specValues ProductSpecValue[]
 
   @@index([categoryId], map: "products_category_id_index")
+  @@index([videoId], map: "products_video_id_index")
   @@index([status], map: "products_status_index")
   @@map("products")
 }
@@ -368,7 +441,7 @@ model ProductImage {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade, map: "product_images_product_id_foreign")
-  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade, map: "product_images_media_id_foreign")
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Restrict, map: "product_images_media_id_foreign")
   color   Color?  @relation(fields: [colorId], references: [id], onDelete: SetNull, map: "product_images_color_id_foreign")
 
   @@index([productId], map: "product_images_product_id_index")
@@ -436,6 +509,148 @@ model Wishlist {
   @@unique([userId, productId], map: "wishlists_user_id_product_id_unique")
   @@index([productId], map: "wishlists_product_id_index")
   @@map("wishlists")
+}
+
+// ═════════════════════════════ product specifications ═════════════════════════════
+
+/// a dynamic specification field (e.g. «جنس»، «ضخامت (دنیر)»، «بدون درز») — attached to categories,
+/// every product of those categories (and their sub-categories) gets its own value
+model Spec {
+  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  title        String   @db.VarChar(255)
+  description  String?  @db.VarChar(1000) // help text shown to the admin under the field
+  type         SpecType @default(text)
+  unit         String?  @db.VarChar(50) // number only: «سانتی‌متر»، «دنیر»
+  isMultiple   Boolean  @default(true) @map("is_multiple") // select only: several options may be picked
+  isRequired   Boolean  @default(false) @map("is_required")
+  isFilterable Boolean  @default(false) @map("is_filterable") // select / checkbox: offered as a storefront filter
+  sortOrder    Int      @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  options    SpecOption[]
+  categories CategorySpec[]
+  values     ProductSpecValue[]
+
+  @@map("specs")
+}
+
+/// a choice of a `select` spec
+model SpecOption {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  specId    BigInt   @map("spec_id") @db.UnsignedBigInt
+  value     String   @db.VarChar(255)
+  sortOrder Int      @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  spec       Spec                     @relation(fields: [specId], references: [id], onDelete: Cascade, map: "spec_options_spec_id_foreign")
+  selections ProductSpecValueOption[]
+
+  @@index([specId], map: "spec_options_spec_id_index")
+  @@map("spec_options")
+}
+
+/// pivot: which specs a category's products are described with
+model CategorySpec {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  categoryId BigInt   @map("category_id") @db.UnsignedBigInt
+  specId     BigInt   @map("spec_id") @db.UnsignedBigInt
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade, map: "category_spec_category_id_foreign")
+  spec     Spec     @relation(fields: [specId], references: [id], onDelete: Cascade, map: "category_spec_spec_id_foreign")
+
+  @@unique([categoryId, specId], map: "category_spec_category_id_spec_id_unique")
+  @@index([specId], map: "category_spec_spec_id_index")
+  @@map("category_spec")
+}
+
+/// a product's own value for one spec — the column used depends on the spec type
+model ProductSpecValue {
+  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  productId    BigInt   @map("product_id") @db.UnsignedBigInt
+  specId       BigInt   @map("spec_id") @db.UnsignedBigInt
+  valueText    String?  @map("value_text") @db.Text // text
+  valueNumber  Decimal? @map("value_number") @db.Decimal(15, 3) // number
+  valueBoolean Boolean? @map("value_boolean") // checkbox
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  product Product                  @relation(fields: [productId], references: [id], onDelete: Cascade, map: "product_spec_values_product_id_foreign")
+  spec    Spec                     @relation(fields: [specId], references: [id], onDelete: Cascade, map: "product_spec_values_spec_id_foreign")
+  options ProductSpecValueOption[] // select
+
+  @@unique([productId, specId], map: "product_spec_values_product_id_spec_id_unique")
+  @@index([specId], map: "product_spec_values_spec_id_index")
+  @@map("product_spec_values")
+}
+
+/// pivot: the options picked for a `select` spec value
+model ProductSpecValueOption {
+  id                 BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  productSpecValueId BigInt   @map("product_spec_value_id") @db.UnsignedBigInt
+  specOptionId       BigInt   @map("spec_option_id") @db.UnsignedBigInt
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  value  ProductSpecValue @relation(fields: [productSpecValueId], references: [id], onDelete: Cascade, map: "product_spec_value_option_product_spec_value_id_foreign")
+  option SpecOption       @relation(fields: [specOptionId], references: [id], onDelete: Cascade, map: "product_spec_value_option_spec_option_id_foreign")
+
+  @@unique([productSpecValueId, specOptionId], map: "product_spec_value_option_value_id_option_id_unique")
+  @@index([specOptionId], map: "product_spec_value_option_spec_option_id_index")
+  @@map("product_spec_value_option")
+}
+
+// ═════════════════════════════ blog ═════════════════════════════
+
+model PostCategory {
+  id              BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  name            String   @db.VarChar(255)
+  slug            String   @unique(map: "post_categories_slug_unique") @db.VarChar(191)
+  description     String?  @db.VarChar(1000)
+  sortOrder       Int      @default(0) @map("sort_order") @db.UnsignedInt
+  isActive        Boolean  @default(true) @map("is_active")
+  metaTitle       String?  @map("meta_title") @db.VarChar(255)
+  metaDescription String?  @map("meta_description") @db.VarChar(500)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  posts Post[]
+
+  @@map("post_categories")
+}
+
+model Post {
+  id              BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  postCategoryId  BigInt?    @map("post_category_id") @db.UnsignedBigInt
+  adminId         BigInt?    @map("admin_id") @db.UnsignedBigInt // author
+  coverId         BigInt?    @map("cover_id") @db.UnsignedBigInt
+  title           String     @db.VarChar(255)
+  slug            String     @unique(map: "posts_slug_unique") @db.VarChar(191)
+  excerpt         String?    @db.VarChar(1000)
+  /// sanitised HTML from the rich-text editor
+  content         String     @db.LongText
+  status          PostStatus @default(draft)
+  isFeatured      Boolean    @default(false) @map("is_featured")
+  readingTime     Int        @default(1) @map("reading_time") @db.UnsignedSmallInt // minutes
+  viewCount       Int        @default(0) @map("view_count") @db.UnsignedInt
+  metaTitle       String?    @map("meta_title") @db.VarChar(255)
+  metaDescription String?    @map("meta_description") @db.VarChar(500)
+  publishedAt     DateTime?  @map("published_at") @db.Timestamp(0)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  category PostCategory? @relation(fields: [postCategoryId], references: [id], onDelete: SetNull, map: "posts_post_category_id_foreign")
+  author   Admin?        @relation(fields: [adminId], references: [id], onDelete: SetNull, map: "posts_admin_id_foreign")
+  cover    Media?        @relation("PostCover", fields: [coverId], references: [id], onDelete: SetNull, map: "posts_cover_id_foreign")
+
+  @@index([postCategoryId], map: "posts_post_category_id_index")
+  @@index([adminId], map: "posts_admin_id_index")
+  @@index([coverId], map: "posts_cover_id_index")
+  @@index([status, publishedAt], map: "posts_status_published_at_index")
+  @@map("posts")
 }
 
 // ═════════════════════════════ marketing ═════════════════════════════

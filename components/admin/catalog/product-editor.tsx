@@ -2,13 +2,17 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import NextImage from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Plus, Trash2, Wand2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUi } from '@/lib/store';
 import { Panel } from '@/components/admin/ui';
 import { adminBtn, adminInput, FieldShell, Toggle } from '@/components/admin/form';
-import { MediaPicker } from '@/components/admin/catalog/media-picker';
+import { MediaField, MediaPicker } from '@/components/admin/media/media-picker';
+import { RichEditor } from '@/components/admin/editor/rich-editor';
+import { ProductSpecsPanel, useCategorySpecs } from '@/components/admin/catalog/product-specs';
+import { isSpecValueEmpty, type SpecValuePayload } from '@/lib/specs';
 import {
   AUDIENCE_LABEL,
   STATUS_LABEL,
@@ -46,6 +50,16 @@ export function ProductEditor({
   const [dirty, setDirty] = React.useState(false);
   const set = <K extends keyof ProductPayload>(k: K, v: ProductPayload[K]) => {
     setP((prev) => ({ ...prev, [k]: v }));
+    setDirty(true);
+  };
+
+  /* ── dynamic specs (kept per spec id, so switching category back and forth keeps them) ── */
+  const [specVals, setSpecVals] = React.useState<Record<number, SpecValuePayload>>(() =>
+    Object.fromEntries(initial.specs.map((v) => [v.specId, v])),
+  );
+  const categorySpecs = useCategorySpecs(p.categoryId, options);
+  const setSpec = (specId: number, v: SpecValuePayload) => {
+    setSpecVals((prev) => ({ ...prev, [specId]: v }));
     setDirty(true);
   };
 
@@ -139,7 +153,9 @@ export function ProductEditor({
       status: statusOverride ?? p.status,
       variants: matrix.map((v) => ({ ...v, sku: v.sku.trim().toUpperCase() })),
       images: p.images.map(({ mediaId, colorId }) => ({ mediaId, colorId })),
+      videoUrl: undefined,
       highlights: p.highlights.map((h) => h.trim()).filter(Boolean),
+      specs: categorySpecs.map((s) => specVals[s.id]).filter((v): v is SpecValuePayload => !!v && !isSpecValueEmpty(options.specs.find((s) => s.id === v.specId)!.type, v)),
     };
     try {
       const res = await save(payload);
@@ -171,6 +187,10 @@ export function ProductEditor({
   const totalStock = matrix.filter((v) => v.isActive).reduce((s, v) => s + v.stock, 0);
   const visibleSizes = options.sizes.filter((s) => s.sizeGroup === group || sizeIds.includes(s.id));
   const generalErrors = Object.entries(errors).filter(([k]) => !k.startsWith('variants.'));
+  // jump to the specs panel when the server rejects a spec value
+  React.useEffect(() => {
+    if (Object.keys(errors).some((k) => k.startsWith('specs.'))) document.getElementById('product-specs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [errors]);
 
   return (
     <div className="pb-24">
@@ -198,17 +218,8 @@ export function ProductEditor({
               <FieldShell label="نامک (slug)" error={err('slug')} hint="خالی = از روی نام ساخته می‌شود">
                 <input dir="ltr" className={cn(adminInput, 'text-left', err('slug') && 'border-blush-300')} value={p.slug} onChange={(e) => set('slug', e.target.value)} />
               </FieldShell>
-              <FieldShell label="توضیحات" hint="پاراگراف‌ها را با یک خط خالی از هم جدا کنید." className="sm:col-span-2">
-                <textarea className={cn(adminInput, 'h-auto min-h-36 py-2.5 leading-7')} value={p.description} onChange={(e) => set('description', e.target.value)} />
-              </FieldShell>
-              <FieldShell label="جنس / الیاف">
-                <input className={adminInput} value={p.material} onChange={(e) => set('material', e.target.value)} />
-              </FieldShell>
-              <FieldShell label="نگهداری و شست‌وشو">
-                <input className={adminInput} value={p.care} onChange={(e) => set('care', e.target.value)} />
-              </FieldShell>
-              <FieldShell label="محل تولید">
-                <input className={adminInput} value={p.origin} onChange={(e) => set('origin', e.target.value)} />
+              <FieldShell label="معرفی کوتاه" hint="۲ تا ۳ جملهٔ ساده کنار گالری محصول؛ پاراگراف‌ها را با یک خط خالی جدا کنید." aside={`${faNum.format(p.shortDescription.length)} / ۲۰۰۰`} className="sm:col-span-2">
+                <textarea maxLength={2000} className={cn(adminInput, 'h-auto min-h-28 py-2.5 leading-7')} value={p.shortDescription} onChange={(e) => set('shortDescription', e.target.value)} />
               </FieldShell>
               <FieldShell label="مخاطب">
                 <select className={adminInput} value={p.audience} onChange={(e) => set('audience', e.target.value as ProductPayload['audience'])}>
@@ -220,6 +231,16 @@ export function ProductEditor({
                 </select>
               </FieldShell>
             </div>
+          </Panel>
+
+          {/* ── dynamic specs of the category ── */}
+          <div id="product-specs" className="scroll-mt-24">
+            <ProductSpecsPanel categoryId={p.categoryId} options={options} values={specVals} onChange={setSpec} errors={errors} />
+          </div>
+
+          {/* ── full description ── */}
+          <Panel title="توضیحات کامل محصول" description="متن کامل صفحهٔ محصول با تیتر، جدول سایز، تصویر، ویدیو و پیوند.">
+            <RichEditor value={initial.description} onChange={(html) => set('description', html)} minHeight={320} error={err('description')} placeholder="داستان محصول، جنس، راهنمای سایز و نکات نگهداری را بنویسید…" />
           </Panel>
 
           {/* ── pricing ── */}
@@ -301,7 +322,7 @@ export function ProductEditor({
               onSelect={(items) =>
                 set('images', [
                   ...p.images,
-                  ...items.filter((m) => !p.images.some((x) => x.mediaId === m.id)).map((m) => ({ mediaId: m.id, colorId: null, url: m.url })),
+                  ...items.filter((m) => !p.images.some((x) => x.mediaId === m.id)).map((m) => ({ mediaId: m.id, colorId: null, url: m.url, blur: m.blur })),
                 ])
               }
             />
@@ -549,9 +570,22 @@ export function ProductEditor({
                 ))}
               </select>
             </FieldShell>
-            <Link href="/admins/categories/new" target="_blank" className="mt-2 inline-block text-[0.6875rem] text-sage-700 underline underline-offset-4">
-              دستهٔ جدید
+            <Link href="/admins/categories" target="_blank" className="mt-2 inline-block text-[0.6875rem] text-sage-700 underline underline-offset-4">
+              مدیریت دسته‌بندی‌ها
             </Link>
+          </Panel>
+
+          <Panel title="ویدیوی محصول" description="اختیاری — در گالری صفحهٔ محصول نمایش داده می‌شود.">
+            <MediaField
+              accept="video"
+              aspect="aspect-video"
+              error={err('videoId')}
+              value={p.videoId ? { id: p.videoId, url: p.videoUrl ?? '', type: 'video' } : null}
+              onChange={(m) => {
+                setP((prev) => ({ ...prev, videoId: m?.id ?? null, videoUrl: m?.url ?? null }));
+                setDirty(true);
+              }}
+            />
           </Panel>
 
           <Panel title="برچسب‌ها">
@@ -577,7 +611,7 @@ export function ProductEditor({
             </div>
           </Panel>
 
-          <Panel title="ویژگی‌های برجسته" description="به شکل نشان‌های کوچک در صفحهٔ محصول">
+          <Panel title="نکات برجسته" description="نشان‌های کوتاه کنار قیمت در صفحهٔ محصول (مشخصات فنی در «ویژگی‌های محصول» وارد می‌شود)">
             <div className="space-y-1.5">
               {p.highlights.map((h, i) => (
                 <div key={i} className="flex gap-1.5">
@@ -598,7 +632,7 @@ export function ProductEditor({
               ))}
               <button type="button" onClick={() => set('highlights', [...p.highlights, ''])} className={adminBtn('ghost', 'sm')}>
                 <Plus className="size-3.5" />
-                افزودن ویژگی
+                افزودن نکته
               </button>
             </div>
           </Panel>
@@ -654,8 +688,18 @@ function ImageCard({
       className={cn('overflow-hidden rounded-lg border bg-white transition-opacity', dragging ? 'border-sage-400 opacity-50' : 'border-line-soft')}
     >
       <div className="relative aspect-[4/5] bg-cream-200">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {im.url && <img src={im.url} alt="" className="size-full object-cover" draggable={false} />}
+        {im.url && (
+          <NextImage
+            src={im.url}
+            alt=""
+            fill
+            sizes="200px"
+            className="object-cover"
+            draggable={false}
+            placeholder={im.blur ? 'blur' : 'empty'}
+            blurDataURL={im.blur ?? undefined}
+          />
+        )}
         <span className="absolute start-1.5 top-1.5 flex items-center gap-0.5 rounded-full bg-cream-50/90 px-1.5 py-0.5 text-[0.625rem] text-ink-600">
           <GripVertical className="size-3 cursor-grab" />
           {faNum.format(index + 1)}

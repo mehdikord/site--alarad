@@ -9,10 +9,12 @@ import { fa } from '@/components/admin/table';
 import { money, toman } from '@/lib/format';
 import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS } from '@/lib/order-meta';
 import { fDateTime } from '@/lib/admin/sales/shared';
+import { requireAdmin } from '@/lib/auth/admin';
 
 export const metadata: Metadata = { title: 'فاکتور سفارش' };
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const orderId = toId((await params).id);
   if (!orderId) notFound();
   const [order, settings] = await Promise.all([
