@@ -193,7 +193,7 @@ export function WinterCollection() {
               <motion.div style={{ y: imgY }} className="absolute -inset-y-[10%] inset-x-0">
                 <Image
                   src="/images/editorial-tights.webp"
-                  alt="جوراب‌شلواری مخملی و جوراب شفاف الاردشاپ برای زمستان"
+                  alt="جوراب‌شلواری مخملی و جوراب شفاف الارادشاپ برای زمستان"
                   fill
                   sizes="(max-width: 1024px) 92vw, 34rem"
                   placeholder="blur"

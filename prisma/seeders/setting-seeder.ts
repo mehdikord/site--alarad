@@ -1,7 +1,7 @@
 import { prisma, log } from './client';
 
 export const DEFAULT_SETTINGS: { key: string; value: string; type: string; group: string; label: string }[] = [
-  { key: 'store_name', value: 'الاردشاپ', type: 'string', group: 'general', label: 'نام فروشگاه' },
+  { key: 'store_name', value: 'الارادشاپ', type: 'string', group: 'general', label: 'نام فروشگاه' },
   { key: 'store_phone', value: '021-91001234', type: 'string', group: 'general', label: 'تلفن پشتیبانی' },
   { key: 'store_email', value: 'hello@alarad.shop', type: 'string', group: 'general', label: 'ایمیل پشتیبانی' },
   { key: 'store_address', value: 'تهران، خیابان ولیعصر', type: 'text', group: 'general', label: 'نشانی بوتیک' },

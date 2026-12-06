@@ -66,7 +66,7 @@ export function MemberTag({
             {initialsOf(name)}
           </span>
           <div className="min-w-0">
-            <p className={cn('truncate font-semibold', lg ? 'text-[1.125rem]' : 'text-[0.9375rem]')}>{name || 'کاربر الاردشاپ'}</p>
+            <p className={cn('truncate font-semibold', lg ? 'text-[1.125rem]' : 'text-[0.9375rem]')}>{name || 'کاربر الارادشاپ'}</p>
             <p className="mt-0.5 text-[0.75rem] text-cream-300/80" dir="ltr" style={{ textAlign: 'right' }}>
               {phone.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d])}
             </p>
@@ -74,9 +74,9 @@ export function MemberTag({
         </div>
 
         <div className="relative mt-4 flex items-end justify-between gap-3 border-t border-cream-50/10 pt-3 text-[0.6875rem] text-cream-300/70">
-          <span>{since ? `عضو الاردشاپ از ${since}` : 'عضو الاردشاپ'}</span>
+          <span>{since ? `عضو الارادشاپ از ${since}` : 'عضو الارادشاپ'}</span>
           <span className="text-[0.625rem] tracking-[0.3em] text-cream-300/40" dir="ltr">
-            ALARAD
+            ELARAD
           </span>
         </div>
       </motion.div>

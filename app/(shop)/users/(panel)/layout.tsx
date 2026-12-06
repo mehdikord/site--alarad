@@ -5,7 +5,7 @@ import { accountCounts } from '@/lib/services/account';
 import { UsersShell } from '@/components/users/users-shell';
 
 export const metadata: Metadata = {
-  title: { default: 'حساب کاربری', template: '%s | حساب کاربری الاردشاپ' },
+  title: { default: 'حساب کاربری', template: '%s | حساب کاربری الارادشاپ' },
   robots: { index: false, follow: false },
 };
 

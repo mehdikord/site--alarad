@@ -25,7 +25,7 @@ export async function startPayment(orderId: bigint, ip?: string | null) {
     amount: order.total,
     orderCode: order.code,
     callbackUrl: `${await appUrl()}/api/payments/callback?payment=${payment.id}`,
-    description: `سفارش ${order.code} — الاردشاپ`,
+    description: `سفارش ${order.code} — الارادشاپ`,
     mobile: order.receiverPhone,
   });
 

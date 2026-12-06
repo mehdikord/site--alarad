@@ -62,7 +62,7 @@ export default async function HomePage() {
           <div>
             <p className="kicker">تازه رسیده‌ها</p>
             <h2 id="new-heading" className="display-md mt-3 text-ink-900">
-              جدیدترین‌های الاردشاپ
+              جدیدترین‌های الارادشاپ
             </h2>
             <p className="mt-2 max-w-[52ch] text-[0.8125rem] leading-[1.9] text-ink-500 sm:text-sm">هر هفته چند قلم تازه، در تعداد محدود — با همان زبان آرام همیشگی.</p>
           </div>
@@ -77,7 +77,7 @@ export default async function HomePage() {
 
       <section className="container-x py-16 sm:py-24" aria-labelledby="picks-heading">
         <Reveal className="mb-8 flex flex-col items-center text-center sm:mb-12">
-          <p className="kicker">پیشنهاد ویژهٔ الاردشاپ</p>
+          <p className="kicker">پیشنهاد ویژهٔ الارادشاپ</p>
           <h2 id="picks-heading" className="display-md mt-3 max-w-[22ch] text-ink-900">
             اگر شک دارید، از این‌ها شروع کنید
           </h2>

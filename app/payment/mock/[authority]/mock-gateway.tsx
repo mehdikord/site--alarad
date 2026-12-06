@@ -61,7 +61,7 @@ export function MockGateway({
         <div className="border-b border-line-soft px-5 py-4 text-[0.8125rem]">
           <div className="flex justify-between">
             <span className="text-ink-400">پذیرنده</span>
-            <span className="text-ink-800">الاردشاپ</span>
+            <span className="text-ink-800">الارادشاپ</span>
           </div>
           <div className="mt-1.5 flex justify-between">
             <span className="text-ink-400">شمارهٔ سفارش</span>

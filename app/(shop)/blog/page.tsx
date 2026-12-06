@@ -3,8 +3,8 @@ import { BlogIndex } from '@/components/blog/blog-index';
 import { featuredPost, getBlogCategories, listPosts } from '@/lib/services/blog';
 
 export const metadata: Metadata = {
-  title: 'مجلهٔ الاردشاپ',
-  description: 'راهنمای انتخاب سایز، نگهداری از الیاف طبیعی و داستان‌های پشت هر محصول الاردشاپ.',
+  title: 'مجلهٔ الارادشاپ',
+  description: 'راهنمای انتخاب سایز، نگهداری از الیاف طبیعی و داستان‌های پشت هر محصول الارادشاپ.',
   alternates: { canonical: '/blog' },
 };
 
@@ -14,7 +14,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   return (
     <BlogIndex
       title="نوشته‌هایی برای انتخاب آگاهانه‌تر"
-      description="راهنمای انتخاب سایز، نگهداری از الیاف طبیعی و داستان‌های پشت هر محصول الاردشاپ."
+      description="راهنمای انتخاب سایز، نگهداری از الیاف طبیعی و داستان‌های پشت هر محصول الارادشاپ."
       crumbs={[{ href: '/', label: 'خانه' }, { label: 'مجله' }]}
       categories={categories}
       activeCategory={null}

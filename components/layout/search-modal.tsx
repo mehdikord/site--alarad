@@ -191,7 +191,7 @@ function SearchModal({ open, onClose, categories }: { open: boolean; onClose: ()
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label="جست‌وجو در الاردشاپ" onKeyDown={onKeyDown}>
+        <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label="جست‌وجو در الارادشاپ" onKeyDown={onKeyDown}>
           <motion.div
             className="absolute inset-0 bg-night-950/40 backdrop-blur-md"
             initial={{ opacity: 0 }}

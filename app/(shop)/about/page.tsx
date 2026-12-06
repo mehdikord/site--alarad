@@ -11,8 +11,8 @@ import { CountUp, LiftCard, RevealImage, Rise, ScrollLitText, WordsReveal } from
 export async function generateMetadata(): Promise<Metadata> {
   const { about } = await getSiteContent();
   return {
-    title: 'دربارهٔ الاردشاپ',
-    description: about.intro.slice(0, 180) || 'داستان الاردشاپ؛ الیاف طبیعی، رنگ‌های آرام و دوخت تمیز.',
+    title: 'دربارهٔ الارادشاپ',
+    description: about.intro.slice(0, 180) || 'داستان الارادشاپ؛ الیاف طبیعی، رنگ‌های آرام و دوخت تمیز.',
   };
 }
 
@@ -43,7 +43,7 @@ export default async function AboutPage() {
               <span className="text-ink-500">دربارهٔ ما</span>
             </nav>
             <span dir="ltr" aria-hidden className="hidden text-[0.625rem] font-medium tracking-[0.45em] text-ink-300 sm:block">
-              ALARAD — OUR STORY
+              ELARAD — OUR STORY
             </span>
           </div>
 
@@ -101,7 +101,7 @@ export default async function AboutPage() {
 
       {/* ───────────── stats ───────────── */}
       {about.stats.length > 0 && (
-        <section className="container-x mt-4 sm:mt-6" aria-label="الاردشاپ در یک نگاه">
+        <section className="container-x mt-4 sm:mt-6" aria-label="الارادشاپ در یک نگاه">
           <div className="grain relative overflow-hidden rounded-[28px] bg-night-900 px-5 py-8 text-cream-50 sm:rounded-[36px] sm:px-10 sm:py-12">
             <div aria-hidden className="pointer-events-none absolute inset-0">
               <span className="absolute -end-20 -top-24 size-80 rounded-full bg-sage-500/20 blur-[90px]" />
@@ -133,11 +133,11 @@ export default async function AboutPage() {
                     01 — STORY
                   </span>
                   <p className="kicker mt-4">داستان ما</p>
-                  <h2 className="display-md mt-3 max-w-[14ch] text-ink-900">چطور الاردشاپ شکل گرفت</h2>
+                  <h2 className="display-md mt-3 max-w-[14ch] text-ink-900">چطور الارادشاپ شکل گرفت</h2>
                 </Reveal>
                 <RevealImage
                   src="/images/cat-tights.webp"
-                  alt="جوراب‌شلواری الاردشاپ"
+                  alt="جوراب‌شلواری الارادشاپ"
                   sizes="360px"
                   blurDataURL={blurOf('cat-tights')}
                   drift={6}
@@ -207,9 +207,9 @@ export default async function AboutPage() {
             </blockquote>
             <figcaption className="mt-8 flex items-center gap-4 text-[0.75rem] text-ink-400">
               <span className="h-px w-12 bg-ink-200" aria-hidden />
-              <span>الاردشاپ</span>
+              <span>الارادشاپ</span>
               <span dir="ltr" aria-hidden className="text-[0.625rem] tracking-[0.4em] text-ink-300">
-                ALARAD
+                ELARAD
               </span>
             </figcaption>
           </figure>
@@ -243,7 +243,7 @@ export default async function AboutPage() {
             </div>
             <RevealImage
               src="/images/editorial-hair.webp"
-              alt="اکسسوری موی الاردشاپ"
+              alt="اکسسوری موی الارادشاپ"
               sizes="(max-width: 1024px) 100vw, 600px"
               blurDataURL={blurOf('editorial-hair')}
               drift={6}

@@ -230,7 +230,7 @@ export function OtpLogin({ onDone, compact }: { onDone?: (user: User, isNew: boo
       {step === 'name' && (
         <motion.form key="name" onSubmit={saveName} {...slide} transition={stepTransition} className="space-y-4" noValidate>
           <div>
-            <p className="text-[0.9375rem] font-semibold text-ink-900">به الاردشاپ خوش آمدید</p>
+            <p className="text-[0.9375rem] font-semibold text-ink-900">به الارادشاپ خوش آمدید</p>
             <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-500">نامتان را بنویسید تا سفارش‌ها و فاکتورها به نام شما صادر شود.</p>
           </div>
           <Input

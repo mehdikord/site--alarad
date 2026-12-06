@@ -63,7 +63,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     name: product.name,
     description: product.description[0] ?? product.subtitle,
     image: product.images.slice(0, 4).map((i) => i.src),
-    brand: { '@type': 'Brand', name: 'الاردشاپ' },
+    brand: { '@type': 'Brand', name: 'الارادشاپ' },
     aggregateRating: { '@type': 'AggregateRating', ratingValue: product.rating, reviewCount: product.reviewCount },
     ...(product.specs.length
       ? { additionalProperty: product.specs.map((s) => ({ '@type': 'PropertyValue', name: s.title, value: s.display })) }

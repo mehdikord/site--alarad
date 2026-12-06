@@ -407,7 +407,7 @@ export function ProductDetail({ product, stockMatrix, categoryName, freeShipping
             </DetailSection>
             <DetailSection index={product.specs.length > 0 ? 4 : 3} title="سایزبندی و انتخاب درست">
               <p className="mb-2">{product.sizes.map((s) => `${sizeLabel(s)}${sizeNote(s) ? ` — ${sizeNote(s)}` : ''}`).join(' · ')}</p>
-              <p>اگر بین دو سایز هستید، سایز بزرگ‌تر را انتخاب کنید؛ کشباف الاردشاپ بعد از چند شست‌وشو جمع نمی‌شود.</p>
+              <p>اگر بین دو سایز هستید، سایز بزرگ‌تر را انتخاب کنید؛ کشباف الارادشاپ بعد از چند شست‌وشو جمع نمی‌شود.</p>
             </DetailSection>
           </div>
         </div>

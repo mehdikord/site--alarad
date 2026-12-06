@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  Alarad Shop — database schema (MySQL 8)
+//  Elarad Shop — database schema (MySQL 8)
 //
 //  Conventions (Laravel-style):
 //   • table names: snake_case, plural            → @@map("order_items")

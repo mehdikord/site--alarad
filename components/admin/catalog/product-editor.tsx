@@ -536,7 +536,7 @@ export function ProductEditor({
                   ))}
                 </select>
               </FieldShell>
-              <Toggle label="محصول ویژه" hint="در بخش «پیشنهاد الاردشاپ» نمایش داده می‌شود" checked={p.isFeatured} onChange={(v) => set('isFeatured', v)} />
+              <Toggle label="محصول ویژه" hint="در بخش «پیشنهاد الارادشاپ» نمایش داده می‌شود" checked={p.isFeatured} onChange={(v) => set('isFeatured', v)} />
               <div className="flex gap-2">
                 <button type="button" disabled={saving} onClick={() => onSave()} className={cn(adminBtn('primary'), 'flex-1')}>
                   {saving && <Loader2 className="size-3.5 animate-spin" />}

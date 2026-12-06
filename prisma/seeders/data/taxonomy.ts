@@ -60,7 +60,7 @@ export const SIZE_GROUPS: Record<string, { label: string; sizes: { key: string; 
 export const TAGS: Record<string, string> = {
   new: 'تازه‌ها',
   bestseller: 'پرفروش‌ها',
-  recommended: 'پیشنهاد الاردشاپ',
+  recommended: 'پیشنهاد الارادشاپ',
   gift: 'هدیه',
   winter: 'کالکشن زمستان',
   cotton: 'نخی',

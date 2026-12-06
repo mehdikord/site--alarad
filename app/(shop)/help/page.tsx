@@ -5,7 +5,7 @@ import { sizeGuide } from '@/lib/services/catalog';
 
 export const metadata: Metadata = {
   title: 'راهنمای خرید و پشتیبانی',
-  description: 'راهنمای سایزبندی، شرایط ارسال، بازگشت کالا و پاسخ سؤال‌های پرتکرار الاردشاپ.',
+  description: 'راهنمای سایزبندی، شرایط ارسال، بازگشت کالا و پاسخ سؤال‌های پرتکرار الارادشاپ.',
 };
 
 export default async function HelpPage() {

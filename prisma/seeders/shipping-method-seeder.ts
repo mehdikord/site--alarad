@@ -32,7 +32,7 @@ export async function shippingMethodSeeder() {
     {
       code: 'pickup',
       title: 'تحویل حضوری',
-      description: 'دریافت از بوتیک الاردشاپ — تهران، خیابان ولیعصر',
+      description: 'دریافت از بوتیک الارادشاپ — تهران، خیابان ولیعصر',
       cost: 0,
       freeShippingThreshold: null,
       eta: 'آماده‌سازی ۲ ساعته',

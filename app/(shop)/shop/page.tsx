@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const TAGS = ['new', 'bestseller', 'gift', 'winter'] as const;
 
 const TAG_COPY: Record<string, string> = {
-  new: 'تازه‌ترین رسیده‌های الاردشاپ — رنگ‌ها و بافت‌هایی که همین هفته به قفسه‌ها اضافه شده‌اند.',
+  new: 'تازه‌ترین رسیده‌های الارادشاپ — رنگ‌ها و بافت‌هایی که همین هفته به قفسه‌ها اضافه شده‌اند.',
   bestseller: 'محبوب‌ترین‌ها به انتخاب خریداران؛ همان‌هایی که بارها و بارها دوباره سفارش داده می‌شوند.',
   gift: 'انتخاب‌هایی ظریف و بسته‌بندی‌پسند برای هدیه دادن به کسی که دوستش دارید.',
   winter: 'جوراب‌شلواری‌های پشمی و جوراب‌های گرم و نرم برای روزهای سرد سال.',
@@ -52,7 +52,7 @@ export default async function ShopPage({
               <div className="mt-5 flex flex-col gap-5 sm:mt-7 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
                 <div className="min-w-0">
                   <span dir="ltr" className="inline-block text-[0.625rem] font-semibold uppercase tracking-[0.42em] text-sage-600">
-                    Alarad · {tag ? 'Edit' : 'Shop'}
+                    Elarad · {tag ? 'Edit' : 'Shop'}
                   </span>
                   <h1 className="display-lg mt-2 text-ink-900">{heading}</h1>
                   <p className="mt-3 max-w-[46ch] text-[0.8125rem] leading-[2] text-ink-500 sm:text-sm">{copy}</p>

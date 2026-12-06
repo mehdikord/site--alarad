@@ -9,7 +9,7 @@ export interface PriceBounds {
 export type SortKey = 'newest' | 'popular' | 'price-asc' | 'price-desc' | 'rating' | 'discount';
 
 export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-  { key: 'popular', label: 'پیشنهاد الاردشاپ' },
+  { key: 'popular', label: 'پیشنهاد الارادشاپ' },
   { key: 'newest', label: 'جدیدترین' },
   { key: 'price-asc', label: 'ارزان‌ترین' },
   { key: 'price-desc', label: 'گران‌ترین' },
@@ -174,7 +174,7 @@ export const AUDIENCE_LABELS: Record<string, string> = {
 export const TAG_LABELS: Record<string, string> = {
   new: 'تازه‌ها',
   bestseller: 'پرفروش‌ها',
-  recommended: 'پیشنهاد الاردشاپ',
+  recommended: 'پیشنهاد الارادشاپ',
   gift: 'هدیه',
   winter: 'کالکشن زمستان',
   cotton: 'نخی',

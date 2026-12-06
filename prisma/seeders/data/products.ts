@@ -128,7 +128,7 @@ function build(def: Def, index: number): Product {
     sizes,
     variants,
     shots: def.shots,
-    details: { material: def.material, care: def.care, origin: 'ایران — بافت کارگاه الاردشاپ' },
+    details: { material: def.material, care: def.care, origin: 'ایران — بافت کارگاه الارادشاپ' },
     rating: def.rating,
     reviewCount: def.reviews,
     tags: def.tags,

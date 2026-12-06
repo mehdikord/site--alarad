@@ -60,7 +60,7 @@ export function SiteFooter({ categories, contact }: { categories: CategoryNode[]
           {/* ── newsletter / CTA ── */}
           <div className="grid gap-8 py-12 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-16">
             <div>
-              <p className="kicker !text-sage-300">خبرنامهٔ الاردشاپ</p>
+              <p className="kicker !text-sage-300">خبرنامهٔ الارادشاپ</p>
               <h2 className="display-md mt-4 max-w-[18ch] text-cream-50">
                 اولین نفری باشید که <span className="text-sage-300">کالکشن تازه</span> را می‌بیند.
               </h2>
@@ -78,14 +78,14 @@ export function SiteFooter({ categories, contact }: { categories: CategoryNode[]
           {/* ── link columns ── */}
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:py-14 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.35fr]">
             <div className="col-span-2 lg:col-span-1">
-              <Link href="/" className="inline-flex items-center gap-2.5" aria-label="الاردشاپ">
+              <Link href="/" className="inline-flex items-center gap-2.5" aria-label="الارادشاپ">
                 <span className="flex size-10 items-center justify-center rounded-full bg-cream-50 text-ink-900">
                   <svg viewBox="0 0 40 40" className="size-full" aria-hidden>
-                    <path d="M20 9.5 11.8 30.5M20 9.5l8.2 21M14.6 23.4h10.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-                    <circle cx="20" cy="9.5" r="1.6" className="fill-sage-500" />
+                    <path d="M26.5 10.5H14v19h12.5M14 20h8.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+                    <circle cx="27" cy="20" r="1.6" className="fill-sage-500" />
                   </svg>
                 </span>
-                <span className="text-lg font-extrabold text-cream-50">الاردشاپ</span>
+                <span className="text-lg font-extrabold text-cream-50">الارادشاپ</span>
               </Link>
               <p className="mt-4 max-w-xs text-[0.8125rem] leading-7 text-cream-200/60">
                 پوشاک زیره و اکسسوری‌هایی که لطافت را به روزمرگی می‌آورند — الیاف نخی، رنگ‌های آرام و دوخت تمیز.
@@ -98,7 +98,7 @@ export function SiteFooter({ categories, contact }: { categories: CategoryNode[]
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${s.label} الاردشاپ`}
+                      aria-label={`${s.label} الارادشاپ`}
                       title={s.label}
                       className="group flex size-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-cream-200 transition-all duration-300 hover:-translate-y-1 hover:border-sage-300/50 hover:bg-sage-300 hover:text-ink-900"
                     >
@@ -128,14 +128,14 @@ export function SiteFooter({ categories, contact }: { categories: CategoryNode[]
               ]}
             />
             <FooterCol
-              title="الاردشاپ"
+              title="الارادشاپ"
               links={[
                 { label: 'دربارهٔ ما', href: '/about' },
                 { label: 'تماس با ما', href: '/contact' },
                 { label: 'قوانین و مقررات', href: '/terms' },
                 { label: 'راهنمای سایزبندی', href: '/help#sizes' },
                 { label: 'بازگشت و تعویض', href: '/help#returns' },
-                { label: 'مجلهٔ الاردشاپ', href: '/blog' },
+                { label: 'مجلهٔ الارادشاپ', href: '/blog' },
               ]}
             />
 
@@ -197,7 +197,7 @@ export function SiteFooter({ categories, contact }: { categories: CategoryNode[]
           {/* ── bottom bar ── */}
           <div className="flex flex-col-reverse items-center justify-between gap-4 border-t border-white/[0.08] py-6 sm:flex-row">
             <p className="text-[0.6875rem] text-cream-200/45">
-              © {year} الاردشاپ — تمام حقوق محفوظ است.
+              © {year} الارادشاپ — تمام حقوق محفوظ است.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[0.6875rem] text-cream-200/55">
               <Link href="/terms" className="transition-colors hover:text-cream-50">

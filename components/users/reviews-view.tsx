@@ -138,7 +138,7 @@ export function ReviewsView({ reviews, reviewable, focusProduct }: { reviews: Us
                 <div className="mt-3 rounded-[16px] bg-sage-50 p-3.5">
                   <p className="flex items-center gap-1.5 text-[0.75rem] font-medium text-sage-700">
                     <MessageSquareReply className="size-3.5" strokeWidth={1.8} />
-                    پاسخ الاردشاپ
+                    پاسخ الارادشاپ
                   </p>
                   <p className="mt-1 text-[0.75rem] leading-[1.9] text-ink-600">{r.adminReply}</p>
                 </div>

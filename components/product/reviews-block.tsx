@@ -131,7 +131,7 @@ export function ReviewsBlock({
                       <p className="mt-2.5 text-[0.875rem] leading-[2.05] text-ink-600">{r.body}</p>
                       {r.reply && (
                         <div className="mt-3 border-s-2 border-sage-300 bg-sage-50/70 py-2.5 pe-3 ps-4 text-[0.78rem] leading-[1.95] text-ink-600">
-                          <span className="font-semibold text-sage-700">پاسخ الاردشاپ: </span>
+                          <span className="font-semibold text-sage-700">پاسخ الارادشاپ: </span>
                           {r.reply}
                         </div>
                       )}

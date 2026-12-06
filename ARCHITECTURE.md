@@ -1,4 +1,4 @@
-# الاردشاپ — Architecture & Design System
+# الارادشاپ — Architecture & Design System
 
 Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand (persisted) · Vazirmatn (variable, self-hosted) · Mock data layer
 

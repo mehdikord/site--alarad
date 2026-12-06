@@ -52,7 +52,7 @@ const SLIDES: Slide[] = [
     cta: { href: '/shop', label: 'خرید از کالکشن' },
     ghost: { href: '/about', label: 'داستان ما' },
     image: 'hero',
-    alt: 'ست کرم و جوراب‌شلواری نود الاردشاپ روی پایهٔ سنگی با روبان سبز مریم‌گلی',
+    alt: 'ست کرم و جوراب‌شلواری نود الارادشاپ روی پایهٔ سنگی با روبان سبز مریم‌گلی',
     tint: '#f5ede6',
     word: 'SOFT',
   },
@@ -170,7 +170,7 @@ export function Hero() {
         ref={rootRef}
         className="px-2 pb-2 sm:px-4 sm:pb-4"
         aria-roledescription="carousel"
-        aria-label="ویترین الاردشاپ"
+        aria-label="ویترین الارادشاپ"
         onKeyDown={onKeyDown}
         onFocus={() => setFocused(true)}
         onBlur={(e) => {

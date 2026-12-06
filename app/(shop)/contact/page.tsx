@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { contact } = await getSiteContent();
   return {
     title: 'تماس با ما',
-    description: contact.intro.slice(0, 180) || 'راه‌های ارتباط با پشتیبانی الاردشاپ، نشانی و مسیریابی.',
+    description: contact.intro.slice(0, 180) || 'راه‌های ارتباط با پشتیبانی الارادشاپ، نشانی و مسیریابی.',
   };
 }
 
@@ -75,7 +75,7 @@ export default async function ContactPage() {
               <span className="text-ink-500">تماس با ما</span>
             </nav>
             <span dir="ltr" aria-hidden className="hidden text-[0.625rem] font-medium tracking-[0.45em] text-ink-300 sm:block">
-              CONTACT — ALARAD
+              CONTACT — ELARAD
             </span>
           </div>
 
@@ -279,7 +279,7 @@ export default async function ContactPage() {
             <StoreMap
               lat={contact.lat}
               lng={contact.lng}
-              label="فروشگاه الاردشاپ"
+              label="فروشگاه الارادشاپ"
               className="aspect-[4/5] rounded-[28px] shadow-lift sm:aspect-[16/9] sm:rounded-[36px] lg:aspect-[21/9]"
             />
             {/* route card — floats over the map on large screens, stacks below on phones */}
@@ -289,7 +289,7 @@ export default async function ContactPage() {
                   <MapPin className="size-[18px]" strokeWidth={1.7} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[0.875rem] font-bold text-ink-900">فروشگاه الاردشاپ</p>
+                  <p className="text-[0.875rem] font-bold text-ink-900">فروشگاه الارادشاپ</p>
                   <p className="mt-1 text-[0.75rem] leading-6 text-ink-500">{contact.address || 'نشانی دقیق به‌زودی اعلام می‌شود.'}</p>
                 </div>
               </div>

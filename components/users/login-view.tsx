@@ -37,13 +37,13 @@ export function LoginView({ next, expired }: { next: string; expired?: boolean }
               }}
             />
           </div>
-          <p className="mt-6 text-[0.6875rem] leading-relaxed text-ink-300">ورود شما به معنای پذیرش قوانین و سیاست حفظ حریم خصوصی الاردشاپ است.</p>
+          <p className="mt-6 text-[0.6875rem] leading-relaxed text-ink-300">ورود شما به معنای پذیرش قوانین و سیاست حفظ حریم خصوصی الارادشاپ است.</p>
         </section>
 
         <aside className="member-tag relative hidden flex-col justify-between overflow-hidden p-10 text-cream-50 lg:flex">
           <span className="pointer-events-none absolute inset-3 rounded-[20px] border border-dashed border-cream-50/15" aria-hidden />
           <div className="relative">
-            <p className="text-[1.375rem] font-semibold leading-[1.6]">حساب الاردشاپ</p>
+            <p className="text-[1.375rem] font-semibold leading-[1.6]">حساب الارادشاپ</p>
             <p className="mt-2 max-w-[30ch] text-[0.8125rem] leading-[1.9] text-cream-300/80">همهٔ خریدها، فاکتورها و نشانی‌هایتان یک‌جا.</p>
           </div>
           <ul className="relative mt-10 space-y-5">

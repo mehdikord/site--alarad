@@ -125,7 +125,7 @@ function Sidebar({
           </span>
           {!collapsed && (
             <span className="min-w-0">
-              <span className="block text-[0.875rem] font-semibold text-cream-50">الاردشاپ</span>
+              <span className="block text-[0.875rem] font-semibold text-cream-50">الارادشاپ</span>
               <span className="block text-[0.625rem] text-cream-200/50">پنل مدیریت فروشگاه</span>
             </span>
           )}

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   return {
     title: cat.metaTitle || cat.name,
     description: (cat.metaDescription || cat.description || cat.tagline).slice(0, 155),
-    openGraph: { title: `${cat.name} — الاردشاپ`, images: cat.image ? [cat.image] : undefined },
+    openGraph: { title: `${cat.name} — الارادشاپ`, images: cat.image ? [cat.image] : undefined },
   };
 }
 

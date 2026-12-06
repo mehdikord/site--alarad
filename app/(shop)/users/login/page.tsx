@@ -3,7 +3,7 @@ import { LoginView } from '@/components/users/login-view';
 
 export const metadata: Metadata = {
   title: 'ورود یا ثبت‌نام',
-  description: 'ورود به حساب کاربری الاردشاپ با شمارهٔ همراه و کد یک‌بارمصرف.',
+  description: 'ورود به حساب کاربری الارادشاپ با شمارهٔ همراه و کد یک‌بارمصرف.',
   robots: { index: false, follow: false },
 };
 

@@ -6,21 +6,21 @@ import { ToastHost } from '@/components/layout/toast-host';
 export const metadata: Metadata = {
   metadataBase: new URL('https://alarad.shop'),
   title: {
-    default: 'الاردشاپ — جوراب، جوراب‌شلواری و اکسسوری مو',
-    template: '%s | الاردشاپ',
+    default: 'الارادشاپ — جوراب، جوراب‌شلواری و اکسسوری مو',
+    template: '%s | الارادشاپ',
   },
   description:
-    'الاردشاپ؛ فروشگاه آنلاین جوراب، جوراب‌شلواری، اکسسوری مو و پوشاک زیرهٔ زنانه، مردانه و کودکان. الیاف نخی نرم، رنگ‌های آرام و ارسال سریع به سراسر ایران.',
-  keywords: ['جوراب زنانه', 'جوراب شلواری', 'اکسسوری مو', 'شورت زنانه', 'الاردشاپ', 'فروشگاه اینترنتی'],
+    'الارادشاپ؛ فروشگاه آنلاین جوراب، جوراب‌شلواری، اکسسوری مو و پوشاک زیرهٔ زنانه، مردانه و کودکان. الیاف نخی نرم، رنگ‌های آرام و ارسال سریع به سراسر ایران.',
+  keywords: ['جوراب زنانه', 'جوراب شلواری', 'اکسسوری مو', 'شورت زنانه', 'الارادشاپ', 'فروشگاه اینترنتی'],
   openGraph: {
     type: 'website',
     locale: 'fa_IR',
-    siteName: 'الاردشاپ',
-    title: 'الاردشاپ — لطافت در هر قدم',
+    siteName: 'الارادشاپ',
+    title: 'الارادشاپ — لطافت در هر قدم',
     description: 'جوراب، جوراب‌شلواری، اکسسوری مو و پوشاک زیره با الیاف نخی نرم و رنگ‌های آرام.',
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'الاردشاپ' }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'الارادشاپ' }],
   },
-  twitter: { card: 'summary_large_image', title: 'الاردشاپ', images: ['/og.jpg'] },
+  twitter: { card: 'summary_large_image', title: 'الارادشاپ', images: ['/og.jpg'] },
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
   },

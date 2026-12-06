@@ -6,13 +6,13 @@ import { ArrowUp } from 'lucide-react';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Giant ALARAD wordmark: letters rise in, then drift apart with scroll. */
+/** Giant ELARAD wordmark: letters rise in, then drift apart with scroll. */
 export function FooterWordmark() {
   const ref = React.useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
   const spread = useTransform(scrollYProgress, [0, 1], ['-0.04em', '0.06em']);
-  const letters = 'ALARAD'.split('');
+  const letters = 'ELARAD'.split('');
 
   return (
     <div ref={ref} className="pointer-events-none relative select-none overflow-hidden" aria-hidden dir="ltr">

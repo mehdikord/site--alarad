@@ -269,18 +269,18 @@ export function SiteHeader({
 /* ─────────────────────────────── logo ─────────────────────────────── */
 function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn('group flex items-center gap-2.5', className)} aria-label="الاردشاپ، صفحهٔ اصلی">
+    <Link href="/" className={cn('group flex items-center gap-2.5', className)} aria-label="الارادشاپ، صفحهٔ اصلی">
       <span className="relative flex size-9 items-center justify-center overflow-hidden rounded-full bg-ink-900 text-cream-50 shadow-[0_8px_18px_-10px_rgba(48,44,41,.8)] transition-transform duration-500 ease-silk group-hover:rotate-[-8deg] sm:size-10">
         <svg viewBox="0 0 40 40" className="size-full" aria-hidden>
-          <path d="M20 9.5 11.8 30.5M20 9.5l8.2 21M14.6 23.4h10.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
-          <circle cx="20" cy="9.5" r="1.6" className="fill-sage-300" />
+          <path d="M26.5 10.5H14v19h12.5M14 20h8.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+          <circle cx="27" cy="20" r="1.6" className="fill-sage-300" />
         </svg>
         <span className="sheen" />
       </span>
       <span className="flex flex-col leading-none">
-        <span className="text-[1.0625rem] font-extrabold tracking-tight text-ink-900 sm:text-[1.125rem]">الاردشاپ</span>
+        <span className="text-[1.0625rem] font-extrabold tracking-tight text-ink-900 sm:text-[1.125rem]">الارادشاپ</span>
         <span className="mt-1 hidden text-[0.5rem] font-medium tracking-[0.42em] text-ink-300 sm:block" dir="ltr">
-          ALARAD
+          ELARAD
         </span>
       </span>
     </Link>
@@ -340,7 +340,7 @@ function MegaPanel({ categories }: { categories: CategoryNode[] }) {
   return (
     <div className="container-x grid grid-cols-[15rem_1fr] gap-10 py-8">
       <div className="flex flex-col">
-        <p className="kicker">فروشگاه الاردشاپ</p>
+        <p className="kicker">فروشگاه الارادشاپ</p>
         <p className="mt-3 text-[1.375rem] font-extrabold leading-snug text-ink-900">هر چیزی که هر روز لمسش می‌کنید.</p>
         <ul className="mt-5 space-y-0.5">
           {[

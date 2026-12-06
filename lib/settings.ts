@@ -18,7 +18,7 @@ export interface StoreSettings {
 }
 
 const DEFAULTS: StoreSettings = {
-  storeName: 'الاردشاپ',
+  storeName: 'الارادشاپ',
   storePhone: '',
   storeEmail: '',
   storeAddress: '',

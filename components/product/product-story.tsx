@@ -15,7 +15,7 @@ export function ProductStory({ html, video, name }: { html: string | null; video
             دربارهٔ {name}
           </h2>
           <span dir="ltr" className="mt-5 hidden text-[0.625rem] font-semibold uppercase tracking-[0.42em] text-ink-300 lg:inline-block">
-            Alarad · Notes
+            Elarad · Notes
           </span>
         </header>
 

@@ -7,7 +7,7 @@ import { getSettings } from '@/lib/settings';
 import { AdminShell } from '@/components/admin/admin-shell';
 
 export const metadata: Metadata = {
-  title: { default: 'پنل مدیریت', template: '%s | پنل الاردشاپ' },
+  title: { default: 'پنل مدیریت', template: '%s | پنل الارادشاپ' },
   robots: { index: false, follow: false },
 };
 export const dynamic = 'force-dynamic';

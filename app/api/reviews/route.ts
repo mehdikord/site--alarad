@@ -28,7 +28,7 @@ export async function POST(req: Request) {
       data: {
         productId,
         userId: user.id,
-        authorName: user.name?.trim() || 'کاربر الاردشاپ',
+        authorName: user.name?.trim() || 'کاربر الارادشاپ',
         rating,
         body,
         status: auto ? 'approved' : 'pending',

@@ -41,7 +41,7 @@ export function Reviews({ reviews, average, total }: { reviews: HomeReview[]; av
             <h2 id="reviews-heading" className="display-lg mt-3 max-w-[15ch] text-ink-900">
               آرامش، برای <span className="text-sage-600">۱۸٬۰۰۰</span> نفر
             </h2>
-            <p className="mt-3 max-w-[48ch] text-[0.875rem] leading-[2] text-ink-500">آنچه خریداران الاردشاپ دربارهٔ لمس، دوام و خرید از ما گفته‌اند.</p>
+            <p className="mt-3 max-w-[48ch] text-[0.875rem] leading-[2] text-ink-500">آنچه خریداران الارادشاپ دربارهٔ لمس، دوام و خرید از ما گفته‌اند.</p>
           </Reveal>
 
           {total > 0 && (

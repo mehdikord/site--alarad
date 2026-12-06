@@ -49,8 +49,8 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     image: post.cover ? [post.cover.src] : undefined,
-    author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'الاردشاپ' },
-    publisher: { '@type': 'Organization', name: 'الاردشاپ' },
+    author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'الارادشاپ' },
+    publisher: { '@type': 'Organization', name: 'الارادشاپ' },
   };
 
   return (

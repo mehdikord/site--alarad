@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { terms } = await getSiteContent();
   return {
     title: 'قوانین و مقررات',
-    description: terms.intro.slice(0, 180) || 'قوانین خرید، ارسال، بازگشت کالا و حریم خصوصی الاردشاپ.',
+    description: terms.intro.slice(0, 180) || 'قوانین خرید، ارسال، بازگشت کالا و حریم خصوصی الارادشاپ.',
   };
 }
 
@@ -62,7 +62,7 @@ export default async function TermsPage() {
               <span className="text-ink-500">قوانین و مقررات</span>
             </nav>
             <span dir="ltr" aria-hidden className="hidden text-[0.625rem] font-medium tracking-[0.45em] text-ink-300 sm:block">
-              TERMS — ALARAD
+              TERMS — ELARAD
             </span>
           </div>
 

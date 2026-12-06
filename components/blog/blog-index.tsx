@@ -38,7 +38,7 @@ export function BlogIndex({ title, description, crumbs, categories, activeCatego
       </nav>
 
       <header className="mb-8 max-w-2xl sm:mb-10">
-        <p className="eyebrow mb-2.5">مجلهٔ الاردشاپ</p>
+        <p className="eyebrow mb-2.5">مجلهٔ الارادشاپ</p>
         <h1 className="text-[1.75rem] font-semibold leading-[1.4] text-ink-900 sm:text-[2.25rem]">{title}</h1>
         <p className="mt-3 text-[0.875rem] leading-8 text-ink-500">{description}</p>
       </header>
