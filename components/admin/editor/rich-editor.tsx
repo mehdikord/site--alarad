@@ -204,7 +204,7 @@ function Toolbar({
   const c = () => editor.chain().focus();
 
   return (
-    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-line-soft bg-cream-50 px-2 py-2">
+    <div data-tour="rich-toolbar" className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-line-soft bg-cream-50 px-2 py-2">
       <Btn label="واگرد" onClick={() => c().undo().run()} disabled={!s.canUndo}>
         <Undo2 className="size-4" strokeWidth={1.8} />
       </Btn>

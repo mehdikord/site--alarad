@@ -205,12 +205,13 @@ export function DateField({
   hint,
   className,
   required,
+  tour,
   ...props
-}: JalaliDatePickerProps & { label?: string; hint?: React.ReactNode; required?: boolean }) {
+}: JalaliDatePickerProps & { label?: string; hint?: React.ReactNode; required?: boolean; tour?: string }) {
   const error = useFieldError(props.name);
   const id = React.useId();
   return (
-    <FieldShell label={label} hint={hint} error={error} className={className} required={required} htmlFor={props.id ?? id}>
+    <FieldShell label={label} hint={hint} error={error} className={className} required={required} htmlFor={props.id ?? id} tour={tour}>
       <JalaliDatePicker {...props} id={props.id ?? id} invalid={!!error || props.invalid} />
     </FieldShell>
   );

@@ -17,10 +17,12 @@ export interface NavItem {
   keywords?: string;
 }
 
-export const NAV: { title?: string; items: NavItem[] }[] = [
-  { items: [{ href: '/admins', label: 'داشبورد', icon: BarChart3, keywords: 'dashboard گزارش آمار' }] },
+/** `tour` is the group's `data-tour` anchor for the guided tour */
+export const NAV: { title?: string; tour: string; items: NavItem[] }[] = [
+  { tour: 'nav-dashboard', items: [{ href: '/admins', label: 'داشبورد', icon: BarChart3, keywords: 'dashboard گزارش آمار' }] },
   {
     title: 'فروش',
+    tour: 'nav-sales',
     items: [
       { href: '/admins/orders', label: 'سفارش‌ها', icon: ReceiptText, badge: 'orders', keywords: 'orders فاکتور' },
       { href: '/admins/shipments', label: 'مرسوله‌ها', icon: Truck, keywords: 'shipments ارسال پست رهگیری' },
@@ -29,6 +31,7 @@ export const NAV: { title?: string; items: NavItem[] }[] = [
   },
   {
     title: 'کاتالوگ',
+    tour: 'nav-catalog',
     items: [
       { href: '/admins/products', label: 'محصولات', icon: Package, keywords: 'products کالا' },
       { href: '/admins/categories', label: 'دسته‌بندی‌ها', icon: FolderTree, keywords: 'categories' },
@@ -39,6 +42,7 @@ export const NAV: { title?: string; items: NavItem[] }[] = [
   },
   {
     title: 'محتوا',
+    tour: 'nav-content',
     items: [
       { href: '/admins/blog/posts', label: 'نوشته‌های بلاگ', icon: Newspaper, keywords: 'blog posts مقاله' },
       { href: '/admins/blog/categories', label: 'دسته‌های بلاگ', icon: FileText, keywords: 'blog categories' },
@@ -48,6 +52,7 @@ export const NAV: { title?: string; items: NavItem[] }[] = [
   },
   {
     title: 'مشتریان و بازاریابی',
+    tour: 'nav-customers',
     items: [
       { href: '/admins/users', label: 'کاربران', icon: Users, keywords: 'users customers مشتری' },
       { href: '/admins/reviews', label: 'نظرها', icon: MessageSquareText, badge: 'reviews', keywords: 'reviews comments دیدگاه' },
@@ -57,6 +62,7 @@ export const NAV: { title?: string; items: NavItem[] }[] = [
   },
   {
     title: 'تنظیمات',
+    tour: 'nav-settings',
     items: [
       { href: '/admins/shipping', label: 'روش‌های ارسال', icon: Waypoints, keywords: 'shipping methods' },
       { href: '/admins/locations', label: 'استان‌ها و شهرها', icon: MapPinned, keywords: 'provinces cities' },

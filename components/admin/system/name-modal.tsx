@@ -13,7 +13,13 @@ export function NameModalButton({
   fieldLabel,
   placeholder,
   editVariant = 'outline',
+  tour,
+  fieldTour,
 }: {
+  /** `data-tour` anchor on the trigger button */
+  tour?: string;
+  /** `data-tour` anchor on the name field */
+  fieldTour?: string;
   action: Action;
   value?: { id: string; name: string };
   hidden?: Record<string, string>;
@@ -26,6 +32,7 @@ export function NameModalButton({
   return (
     <ModalFormButton
       action={action}
+      tour={tour}
       {...(value
         ? { label: 'ویرایش', icon: <Pencil className="size-3.5" />, variant: editVariant, size: 'xs' as const }
         : { label: createLabel, icon: <Plus className="size-4" />, variant: 'primary' as const })}
@@ -37,7 +44,7 @@ export function NameModalButton({
       {Object.entries(hidden).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <TextField name="name" label={fieldLabel} defaultValue={value?.name} placeholder={placeholder} required minLength={2} maxLength={100} data-autofocus />
+      <TextField tour={fieldTour} name="name" label={fieldLabel} defaultValue={value?.name} placeholder={placeholder} required minLength={2} maxLength={100} data-autofocus />
     </ModalFormButton>
   );
 }

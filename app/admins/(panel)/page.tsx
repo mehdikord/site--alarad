@@ -9,6 +9,7 @@ import { ORDER_STATUS, type OrderStatusKey } from '@/lib/order-meta';
 import { toman } from '@/lib/format';
 import { fDateTime, SALE_WHERE } from '@/lib/admin/sales/shared';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { addJalaliDays, faDigits, fromJalali, JALALI_MONTHS, todayJalali } from '@/lib/jalali';
 
 export const metadata: Metadata = { title: 'داشبورد' };
@@ -97,27 +98,31 @@ export default async function DashboardPage() {
       <AdminPageHeader
         title="داشبورد فروش"
         description={`نمای کلی ${settings.storeName} — ۳۰ روز اخیر`}
+        tour="page-header"
         action={
-          <Link href="/admins/orders?status=processing" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-ink-900 px-4 text-[0.8125rem] text-cream-50 hover:bg-ink-800">
-            <Clock className="size-4" strokeWidth={1.8} />
-            {fa(waiting)} سفارش آمادهٔ ارسال
-          </Link>
+          <>
+            <TourButton tour="dashboard" />
+            <Link href="/admins/orders?status=processing" data-tour="ready-orders" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-ink-900 px-4 text-[0.8125rem] text-cream-50 hover:bg-ink-800">
+              <Clock className="size-4" strokeWidth={1.8} />
+              {fa(waiting)} سفارش آمادهٔ ارسال
+            </Link>
+          </>
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="فروش امروز" value={toman(todayAgg._sum.total ?? 0)} hint={`${fa(todayAgg._count._all)} سفارش`} icon={<Banknote className="size-3.5" />} />
-        <KpiCard label="فروش ۳۰ روز اخیر" value={toman(revenue30)} trend={change(revenue30, prevRevenue)} icon={<ShoppingCart className="size-3.5" />} delay={0.04} />
-        <KpiCard label="تعداد سفارش (۳۰ روز)" value={fa(orders30)} trend={change(orders30, prev._count._all)} icon={<ReceiptText className="size-3.5" />} delay={0.08} />
-        <KpiCard label="میانگین ارزش سفارش" value={toman(aov)} trend={change(aov, prevAov)} icon={<Banknote className="size-3.5" />} delay={0.12} />
-        <KpiCard label="مشتریان جدید (۳۰ روز)" value={fa(newCustomers)} trend={change(newCustomers, prevCustomers)} icon={<UserPlus className="size-3.5" />} delay={0.16} />
-        <KpiCard label="در انتظار آماده‌سازی" value={fa(waiting)} hint="سفارش پرداخت‌شده" icon={<Clock className="size-3.5" />} delay={0.2} />
-        <KpiCard label="در مسیر تحویل" value={fa(shippedOpen)} hint="ارسال‌شده، تحویل‌نشده" icon={<ShoppingCart className="size-3.5" />} delay={0.24} />
-        <KpiCard label="نظرهای در انتظار" value={fa(pendingReviews)} hint="نیازمند بررسی" icon={<MessageSquareText className="size-3.5" />} delay={0.28} />
+      <div data-tour="kpis" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard tour="kpi-today" label="فروش امروز" value={toman(todayAgg._sum.total ?? 0)} hint={`${fa(todayAgg._count._all)} سفارش`} icon={<Banknote className="size-3.5" />} />
+        <KpiCard tour="kpi-revenue30" label="فروش ۳۰ روز اخیر" value={toman(revenue30)} trend={change(revenue30, prevRevenue)} icon={<ShoppingCart className="size-3.5" />} delay={0.04} />
+        <KpiCard tour="kpi-orders30" label="تعداد سفارش (۳۰ روز)" value={fa(orders30)} trend={change(orders30, prev._count._all)} icon={<ReceiptText className="size-3.5" />} delay={0.08} />
+        <KpiCard tour="kpi-aov" label="میانگین ارزش سفارش" value={toman(aov)} trend={change(aov, prevAov)} icon={<Banknote className="size-3.5" />} delay={0.12} />
+        <KpiCard tour="kpi-customers" label="مشتریان جدید (۳۰ روز)" value={fa(newCustomers)} trend={change(newCustomers, prevCustomers)} icon={<UserPlus className="size-3.5" />} delay={0.16} />
+        <KpiCard tour="kpi-waiting" label="در انتظار آماده‌سازی" value={fa(waiting)} hint="سفارش پرداخت‌شده" icon={<Clock className="size-3.5" />} delay={0.2} />
+        <KpiCard tour="kpi-shipping" label="در مسیر تحویل" value={fa(shippedOpen)} hint="ارسال‌شده، تحویل‌نشده" icon={<ShoppingCart className="size-3.5" />} delay={0.24} />
+        <KpiCard tour="kpi-reviews" label="نظرهای در انتظار" value={fa(pendingReviews)} hint="نیازمند بررسی" icon={<MessageSquareText className="size-3.5" />} delay={0.28} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <Panel title="فروش روزانه" description={`۱۴ روز اخیر · مجموع ${toman(chartTotal)}`}>
+        <Panel tour="sales-chart" title="فروش روزانه" description={`۱۴ روز اخیر · مجموع ${toman(chartTotal)}`}>
           {chartTotal === 0 ? (
             <Empty>در ۱۴ روز اخیر فروشی ثبت نشده است.</Empty>
           ) : (
@@ -129,7 +134,7 @@ export default async function DashboardPage() {
           )}
         </Panel>
 
-        <Panel title="وضعیت سفارش‌ها" description={`${fa(totalOrders)} سفارش در کل`}>
+        <Panel tour="order-status" title="وضعیت سفارش‌ها" description={`${fa(totalOrders)} سفارش در کل`}>
           {totalOrders === 0 ? (
             <Empty>هنوز سفارشی ثبت نشده است.</Empty>
           ) : (
@@ -159,7 +164,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel title="آخرین سفارش‌ها" action={<Link href="/admins/orders" className="text-[0.75rem] text-sage-700 hover:underline">همه</Link>}>
+        <Panel tour="recent-orders" title="آخرین سفارش‌ها" action={<Link href="/admins/orders" className="text-[0.75rem] text-sage-700 hover:underline">همه</Link>}>
           {recent.length === 0 ? (
             <Empty>سفارش‌های جدید اینجا نمایش داده می‌شوند.</Empty>
           ) : (
@@ -182,7 +187,7 @@ export default async function DashboardPage() {
           )}
         </Panel>
 
-        <Panel title="پرفروش‌ترین محصولات" description="بر اساس تعداد فروخته‌شده">
+        <Panel tour="top-products" title="پرفروش‌ترین محصولات" description="بر اساس تعداد فروخته‌شده">
           {top.length === 0 ? (
             <Empty>با ثبت اولین فروش، پرفروش‌ها اینجا می‌آیند.</Empty>
           ) : (
@@ -201,6 +206,7 @@ export default async function DashboardPage() {
 
       <div className="mt-4">
         <Panel
+          tour="low-stock"
           title="هشدار موجودی"
           description={`تنوع‌هایی با موجودی ${fa(settings.lowStockThreshold)} عدد یا کمتر`}
           action={<Link href="/admins/inventory" className="text-[0.75rem] text-sage-700 hover:underline">مدیریت موجودی</Link>}

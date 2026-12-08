@@ -9,6 +9,7 @@ import { Badge, FilterTabs, Pagination, SearchBar, fa, paging } from '@/componen
 import { fDateTime, one, type SP } from '@/lib/admin/sales/shared';
 import { deleteReviewAction, replyReviewAction, setReviewStatusAction } from './actions';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 
 export const metadata: Metadata = { title: 'نظرها' };
 
@@ -47,24 +48,25 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <AdminPageHeader title="نظرهای مشتریان" description="تأیید، رد یا پاسخ به نظرهای ثبت‌شده برای محصولات" />
+      <AdminPageHeader title="نظرهای مشتریان" description="تأیید، رد یا پاسخ به نظرهای ثبت‌شده برای محصولات" tour="page-header" action={<TourButton tour="reviews" />} />
       <FilterTabs
+        tour="status-tabs"
         active={STATUSES.includes(status as ReviewStatus) ? status : 'all'}
         items={[
           ...STATUSES.map((s) => ({ value: s, label: META[s].label, href: href(s), count: counts[s] ?? 0 })),
           { value: 'all', label: 'همه', href: href('all'), count: groups.reduce((s, g) => s + g._count._all, 0) },
         ]}
       />
-      <SearchBar action="/admins/reviews" defaultValue={q} placeholder="متن نظر، نام نویسنده یا محصول…" hidden={{ status }} />
+      <SearchBar tour="review-search" action="/admins/reviews" defaultValue={q} placeholder="متن نظر، نام نویسنده یا محصول…" hidden={{ status }} />
 
       {rows.length === 0 ? (
-        <div className="rounded-xl border border-line-soft bg-white py-14 text-center text-[0.8125rem] text-ink-400">نظری در این بخش نیست.</div>
+        <div data-tour="reviews-list" className="rounded-xl border border-line-soft bg-white py-14 text-center text-[0.8125rem] text-ink-400">نظری در این بخش نیست.</div>
       ) : (
-        <ul className="space-y-3">
-          {rows.map((r) => (
+        <ul data-tour="reviews-list" className="space-y-3">
+          {rows.map((r, idx) => (
             <li key={String(r.id)} className="rounded-xl border border-line-soft bg-white p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
+                <div className="min-w-0" data-tour={idx === 0 ? 'review-meta' : undefined}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[0.8125rem] font-medium text-ink-900">{r.authorName}</span>
                     {r.isVerifiedBuyer && <Badge tone="bg-sage-100 text-sage-700">خریدار</Badge>}
@@ -88,7 +90,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                     )}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5" data-tour={idx === 0 ? 'review-actions' : undefined}>
                   {r.status !== 'approved' && (
                     <ConfirmAction action={setReviewStatusAction} fields={{ id: String(r.id), status: 'approved' }} confirm="این نظر منتشر شود؟" variant="sage" label="تأیید و انتشار" />
                   )}
@@ -99,7 +101,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                 </div>
               </div>
               <p className="mt-3 whitespace-pre-line text-[0.8125rem] leading-7 text-ink-700">{r.body}</p>
-              <details className="mt-3" open={!!r.adminReply}>
+              <details className="mt-3" open={!!r.adminReply} data-tour={idx === 0 ? 'review-reply' : undefined}>
                 <summary className="cursor-pointer text-[0.75rem] text-sage-700">{r.adminReply ? 'پاسخ فروشگاه' : 'نوشتن پاسخ فروشگاه'}</summary>
                 <ActionForm action={replyReviewAction} className="mt-2 space-y-2">
                   <input type="hidden" name="id" value={String(r.id)} />
@@ -111,7 +113,9 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       )}
-      <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/reviews" params={{ status, q }} />
+      <div data-tour="pagination">
+        <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/reviews" params={{ status, q }} />
+      </div>
       <p className="mt-2 text-[0.6875rem] text-ink-300">امتیاز و تعداد نظر هر محصول با تأیید یا حذف نظرها خودکار به‌روز می‌شود. ({fa(total)} مورد)</p>
     </>
   );

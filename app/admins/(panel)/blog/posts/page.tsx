@@ -5,6 +5,7 @@ import type { Prisma } from '@prisma/client';
 import { ExternalLink, FileText, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { AdminPageHeader } from '@/components/admin/ui';
 import { ConfirmAction } from '@/components/admin/form';
 import { adminBtn } from '@/components/admin/styles';
@@ -74,22 +75,27 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
         eyebrow="وبلاگ"
         title="مطالب"
         description="نوشتن، زمان‌بندی و انتشار مطالب وبلاگ فروشگاه"
+        tour="page-header"
         action={
-          <Link href="/admins/blog/posts/new" className={adminBtn('primary')}>
-            <Plus className="size-4" />
-            مطلب جدید
-          </Link>
+          <>
+            <TourButton tour="blog-posts" />
+            <Link href="/admins/blog/posts/new" data-tour="new-post" className={adminBtn('primary')}>
+              <Plus className="size-4" />
+              مطلب جدید
+            </Link>
+          </>
         }
       />
       <FilterTabs
+        tour="status-tabs"
         active={status ?? 'all'}
         items={[
           { value: 'all', label: 'همه', count: countOf(), href: tabHref() },
           ...STATUSES.map((s) => ({ value: s, label: POST_STATUS[s].label, count: countOf(s), href: tabHref(s) })),
         ]}
       />
-      <SearchBar action="/admins/blog/posts" defaultValue={q} placeholder="عنوان یا نامک…" hidden={{ status }}>
-        <select name="category" defaultValue={categoryId ? String(categoryId) : ''} className="h-10 rounded-lg border border-line bg-white px-3 text-[0.8125rem] outline-none focus:border-sage-400" aria-label="دسته">
+      <SearchBar tour="post-search" action="/admins/blog/posts" defaultValue={q} placeholder="عنوان یا نامک…" hidden={{ status }}>
+        <select name="category" data-tour="post-category-filter" defaultValue={categoryId ? String(categoryId) : ''} className="h-10 rounded-lg border border-line bg-white px-3 text-[0.8125rem] outline-none focus:border-sage-400" aria-label="دسته">
           <option value="">همهٔ دسته‌ها</option>
           {categories.map((c) => (
             <option key={String(c.id)} value={String(c.id)}>
@@ -99,7 +105,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
         </select>
       </SearchBar>
 
-      <Table>
+      <Table tour="posts-table">
         <THead>
           <Th>مطلب</Th>
           <Th>دسته</Th>
@@ -121,12 +127,12 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
               )}
             </EmptyRow>
           )}
-          {rows.map((p) => {
+          {rows.map((p, i) => {
             const st = POST_STATUS[p.status];
             const scheduled = p.status === 'published' && p.publishedAt && p.publishedAt > now;
             return (
               <Tr key={String(p.id)}>
-                <Td>
+                <Td tour={i === 0 ? 'post-row-title' : undefined}>
                   <div className="flex items-center gap-3">
                     <span className="relative flex aspect-video w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-cream-200 text-ink-300">
                       {p.cover ? (
@@ -155,7 +161,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
                   </div>
                 </Td>
                 <Td className="text-[0.75rem] text-ink-500">{p.category?.name ?? '—'}</Td>
-                <Td>
+                <Td tour={i === 0 ? 'post-row-status' : undefined}>
                   {scheduled ? (
                     <Badge dot tone="bg-cream-200 text-ink-600">
                       زمان‌بندی‌شده
@@ -167,8 +173,8 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
                   )}
                 </Td>
                 <Td className="whitespace-nowrap text-[0.75rem] text-ink-500">{fDate(p.publishedAt)}</Td>
-                <Td className="text-center tabular-nums">{fa(p.viewCount)}</Td>
-                <Td className="text-end">
+                <Td tour={i === 0 ? 'post-row-views' : undefined} className="text-center tabular-nums">{fa(p.viewCount)}</Td>
+                <Td tour={i === 0 ? 'post-row-actions' : undefined} className="text-end">
                   <div className="flex justify-end gap-1">
                     {p.status === 'published' && !scheduled && (
                       <Link href={`/blog/${p.slug}`} target="_blank" className={adminBtn('ghost', 'icon-sm')} title="مشاهده در سایت">
@@ -195,7 +201,9 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
           })}
         </tbody>
       </Table>
-      <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/blog/posts" params={{ q: sp.q, status: sp.status, category: sp.category }} />
+      <div data-tour="pagination">
+        <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/blog/posts" params={{ q: sp.q, status: sp.status, category: sp.category }} />
+      </div>
     </>
   );
 }

@@ -49,12 +49,15 @@ export function CategoryModalButton({
   options,
   save,
   variant = 'edit',
+  tour,
 }: {
   value?: CategoryFormValue;
   parentId?: number | null;
   options: CategoryParentOption[];
   save: Action;
   variant?: 'create' | 'child' | 'edit';
+  /** `data-tour` anchor on the trigger button */
+  tour?: string;
 }) {
   const v = value ?? { ...EMPTY, parentId: parentId ?? null };
   // a category can't move under itself or its descendants
@@ -71,6 +74,7 @@ export function CategoryModalButton({
   return (
     <ModalFormButton
       action={save}
+      tour={tour}
       size={variant === 'create' ? 'md' : 'sm'}
       variant={variant === 'create' ? 'primary' : variant === 'child' ? 'ghost' : 'outline'}
       icon={variant === 'edit' ? <Pencil className="size-3.5" /> : <Plus className={variant === 'create' ? 'size-4' : 'size-3.5'} />}
@@ -84,26 +88,30 @@ export function CategoryModalButton({
       <div className="grid gap-5 md:grid-cols-[1fr_240px]">
         <div className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-2">
-            <TextField name="name" label="نام دسته" defaultValue={v.name} required maxLength={255} data-autofocus />
-            <TextField name="slug" label="نامک (slug)" defaultValue={v.slug} ltr maxLength={191} hint="خالی = از روی نام ساخته می‌شود · /shop/…" />
+            <TextField tour="category-name" name="name" label="نام دسته" defaultValue={v.name} required maxLength={255} data-autofocus />
+            <TextField tour="category-slug" name="slug" label="نامک (slug)" defaultValue={v.slug} ltr maxLength={191} hint="خالی = از روی نام ساخته می‌شود · /shop/…" />
             <SelectField
+              tour="category-parent"
               name="parentId"
               label="دستهٔ والد"
               defaultValue={v.parentId ?? ''}
               placeholder="— دستهٔ اصلی (بدون والد) —"
               options={options.map((p) => ({ value: p.id, label: `${'— '.repeat(p.depth)}${p.name}`, disabled: blocked.has(p.id) }))}
             />
-            <TextField name="tagline" label="شعار کوتاه" defaultValue={v.tagline} maxLength={255} />
-            <TextArea name="description" label="توضیحات" defaultValue={v.description} rows={3} maxLength={5000} className="sm:col-span-2" />
+            <TextField tour="category-tagline" name="tagline" label="شعار کوتاه" defaultValue={v.tagline} maxLength={255} />
+            <TextArea tour="category-description" name="description" label="توضیحات" defaultValue={v.description} rows={3} maxLength={5000} className="sm:col-span-2" />
           </div>
-          <FormSection title="سئو" description="عنوان و توضیح صفحهٔ دسته در نتایج جست‌وجو">
+          <FormSection tour="category-seo" title="سئو" description="عنوان و توضیح صفحهٔ دسته در نتایج جست‌وجو">
             <TextField name="metaTitle" label="عنوان متا" defaultValue={v.metaTitle} maxLength={255} />
             <TextArea name="metaDescription" label="توضیح متا" defaultValue={v.metaDescription} rows={2} maxLength={500} />
           </FormSection>
         </div>
         <div className="space-y-4">
-          <MediaField name="imageId" value={v.image ? { ...v.image, type: 'image' } : null} label="تصویر دسته" aspect="aspect-[4/5]" />
+          <div data-tour="category-image">
+            <MediaField name="imageId" value={v.image ? { ...v.image, type: 'image' } : null} label="تصویر دسته" aspect="aspect-[4/5]" />
+          </div>
           <SelectField
+            tour="category-accent"
             name="accent"
             label="رنگ تأکیدی"
             defaultValue={v.accent}
@@ -114,8 +122,8 @@ export function CategoryModalButton({
               { value: 'cream', label: 'کرم' },
             ]}
           />
-          <TextField name="sortOrder" type="number" min={0} max={100000} label="ترتیب نمایش" defaultValue={v.sortOrder} ltr />
-          <Toggle name="isActive" label="فعال در فروشگاه" defaultChecked={v.isActive} hint="دستهٔ غیرفعال و زیردسته‌هایش پنهان می‌شوند." />
+          <TextField tour="category-sort" name="sortOrder" type="number" min={0} max={100000} label="ترتیب نمایش" defaultValue={v.sortOrder} ltr />
+          <Toggle tour="category-active" name="isActive" label="فعال در فروشگاه" defaultChecked={v.isActive} hint="دستهٔ غیرفعال و زیردسته‌هایش پنهان می‌شوند." />
         </div>
       </div>
     </ModalFormButton>

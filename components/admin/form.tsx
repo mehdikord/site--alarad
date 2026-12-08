@@ -121,7 +121,7 @@ export function ModalForm({
     <Modal {...modal} bare>
       <ActionForm action={action} className="flex min-h-full flex-col">
         <div className={cn('flex-1 px-5 py-5 sm:px-6', formClassName)}>{children}</div>
-        <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-line-soft bg-white/95 px-5 py-3.5 backdrop-blur sm:px-6">
+        <div data-tour="modal-footer" className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-line-soft bg-white/95 px-5 py-3.5 backdrop-blur sm:px-6">
           <div className="me-auto flex items-center gap-2">{footerStart}</div>
           <button type="button" onClick={modal.onClose} className={adminBtn('ghost')}>
             انصراف
@@ -142,8 +142,11 @@ export function ModalFormButton({
   className,
   title,
   modalSize,
+  tour,
   ...rest
 }: Omit<React.ComponentProps<typeof ModalForm>, 'open' | 'onClose' | 'size'> & {
+  /** `data-tour` anchor on the trigger button (a tour can `reveal` the form through it) */
+  tour?: string;
   label?: React.ReactNode;
   icon?: React.ReactNode;
   variant?: BtnVariant;
@@ -156,7 +159,7 @@ export function ModalFormButton({
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={cn(adminBtn(variant, size), className)} title={typeof title === 'string' && !label ? title : undefined}>
+      <button type="button" data-tour={tour} onClick={() => setOpen(true)} className={cn(adminBtn(variant, size), className)} title={typeof title === 'string' && !label ? title : undefined}>
         {icon}
         {label}
       </button>
@@ -204,6 +207,7 @@ export function FieldShell({
   required,
   htmlFor,
   aside,
+  tour,
 }: {
   label?: React.ReactNode;
   hint?: React.ReactNode;
@@ -213,9 +217,11 @@ export function FieldShell({
   required?: boolean;
   htmlFor?: string;
   aside?: React.ReactNode;
+  /** `data-tour` anchor for the guided tour (wraps label + control + hint) */
+  tour?: string;
 }) {
   return (
-    <div className={cn('block', className)}>
+    <div data-tour={tour} className={cn('block', className)}>
       {(label || aside) && (
         <div className="mb-1.5 flex items-center justify-between gap-2">
           {label && (
@@ -245,12 +251,13 @@ export function TextField({
   className,
   ltr,
   aside,
+  tour,
   ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { label?: string; hint?: React.ReactNode; ltr?: boolean; aside?: React.ReactNode }) {
+}: React.InputHTMLAttributes<HTMLInputElement> & { label?: string; hint?: React.ReactNode; ltr?: boolean; aside?: React.ReactNode; tour?: string }) {
   const error = useFieldError(props.name);
   const id = React.useId();
   return (
-    <FieldShell label={label} hint={hint} error={error} className={className} required={props.required} htmlFor={props.id ?? id} aside={aside}>
+    <FieldShell label={label} hint={hint} error={error} className={className} required={props.required} htmlFor={props.id ?? id} aside={aside} tour={tour}>
       <input
         id={props.id ?? id}
         {...props}
@@ -267,12 +274,13 @@ export function TextArea({
   hint,
   className,
   aside,
+  tour,
   ...props
-}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; hint?: React.ReactNode; aside?: React.ReactNode }) {
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; hint?: React.ReactNode; aside?: React.ReactNode; tour?: string }) {
   const error = useFieldError(props.name);
   const id = React.useId();
   return (
-    <FieldShell label={label} hint={hint} error={error} className={className} required={props.required} htmlFor={props.id ?? id} aside={aside}>
+    <FieldShell label={label} hint={hint} error={error} className={className} required={props.required} htmlFor={props.id ?? id} aside={aside} tour={tour}>
       <textarea id={props.id ?? id} {...props} aria-invalid={!!error || undefined} className={cn(adminInput, 'h-auto min-h-24 py-2.5 leading-7')} />
     </FieldShell>
   );
@@ -284,17 +292,19 @@ export function SelectField({
   className,
   options,
   placeholder,
+  tour,
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement> & {
   label?: string;
   hint?: React.ReactNode;
   placeholder?: string;
   options: { value: string | number; label: string; disabled?: boolean }[];
+  tour?: string;
 }) {
   const error = useFieldError(props.name);
   const id = React.useId();
   return (
-    <FieldShell label={label} hint={hint} error={error} className={className} required={props.required} htmlFor={props.id ?? id}>
+    <FieldShell label={label} hint={hint} error={error} className={className} required={props.required} htmlFor={props.id ?? id} tour={tour}>
       <select id={props.id ?? id} {...props} aria-invalid={!!error || undefined} className={cn(adminInput, 'pe-8')}>
         {placeholder !== undefined && <option value="">{placeholder}</option>}
         {options.map((o) => (
@@ -316,6 +326,7 @@ export function Toggle({
   onChange,
   hint,
   className,
+  tour,
 }: {
   name?: string;
   label: string;
@@ -324,9 +335,10 @@ export function Toggle({
   onChange?: (v: boolean) => void;
   hint?: string;
   className?: string;
+  tour?: string;
 }) {
   return (
-    <label className={cn('flex cursor-pointer items-start gap-3', className)}>
+    <label data-tour={tour} className={cn('flex cursor-pointer items-start gap-3', className)}>
       <span className="relative mt-0.5 inline-flex shrink-0">
         <input
           type="checkbox"
@@ -383,9 +395,21 @@ export function ConfirmAction({
 }
 
 /** small titled group inside long forms */
-export function FormSection({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+export function FormSection({
+  title,
+  description,
+  children,
+  className,
+  tour,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  className?: string;
+  tour?: string;
+}) {
   return (
-    <fieldset className={cn('space-y-3', className)}>
+    <fieldset data-tour={tour} className={cn('space-y-3', className)}>
       <legend className="mb-1 w-full">
         <span className="block text-[0.75rem] font-semibold text-ink-900">{title}</span>
         {description && <span className="mt-0.5 block text-[0.6875rem] leading-5 text-ink-400">{description}</span>}

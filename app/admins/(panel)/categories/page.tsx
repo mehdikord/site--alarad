@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { FolderTree, Trash2 } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { categoryTreeOptions } from '@/lib/admin/catalog/categories';
 import { categorySpecMap, specOrder } from '@/lib/admin/catalog/specs';
 import { db } from '@/lib/db';
@@ -44,9 +45,15 @@ export default async function CategoriesPage() {
       <AdminPageHeader
         title="دسته‌بندی‌ها"
         description="دسته‌بندی‌های تودرتوی فروشگاه؛ محصولات هر زیردسته در دستهٔ والد هم نمایش داده می‌شوند."
-        action={<CategoryModalButton variant="create" options={parentOptions} save={saveCategory} />}
+        tour="page-header"
+        action={
+          <>
+            <TourButton tour="categories" />
+            <CategoryModalButton tour="new-category" variant="create" options={parentOptions} save={saveCategory} />
+          </>
+        }
       />
-      <Table>
+      <Table tour="categories-table">
         <THead>
           <Th>نام دسته</Th>
           <Th>نامک</Th>
@@ -58,7 +65,7 @@ export default async function CategoriesPage() {
         </THead>
         <tbody>
           {options.length === 0 && <EmptyRow colSpan={7}>هنوز دسته‌ای ساخته نشده است.</EmptyRow>}
-          {options.map((c) => (
+          {options.map((c, i) => (
             <Tr key={c.id} className={cn(c.depth === 0 && 'bg-cream-50/50')}>
               <Td>
                 <div className="flex items-center gap-2.5" style={{ paddingInlineStart: `${c.depth * 24}px` }}>
@@ -81,11 +88,11 @@ export default async function CategoriesPage() {
                   {c.slug}
                 </span>
               </Td>
-              <Td className="text-center tabular-nums">
+              <Td tour={i === 0 ? 'category-products' : undefined} className="text-center tabular-nums">
                 {fa(total(c.id))}
                 {c.childCount > 0 && c.productCount > 0 && c.productCount !== total(c.id) && <span className="block text-[0.625rem] text-ink-300">({fa(c.productCount)} مستقیم)</span>}
               </Td>
-              <Td>
+              <Td tour={i === 0 ? 'category-specs' : undefined}>
                 <CategorySpecsCell
                   category={{ id: c.id, name: c.name }}
                   specs={specs}
@@ -95,7 +102,7 @@ export default async function CategoriesPage() {
                 />
               </Td>
               <Td className="text-center tabular-nums">{fa(c.sortOrder)}</Td>
-              <Td>
+              <Td tour={i === 0 ? 'category-status' : undefined}>
                 <ConfirmAction
                   action={toggleCategory}
                   fields={{ id: c.id }}
@@ -107,7 +114,7 @@ export default async function CategoriesPage() {
                   <Badge dot tone={c.isActive ? 'bg-sage-100 text-sage-700' : 'bg-cream-200 text-ink-500'}>{c.isActive ? 'فعال' : 'غیرفعال'}</Badge>
                 </ConfirmAction>
               </Td>
-              <Td className="text-end">
+              <Td tour={i === 0 ? 'category-actions' : undefined} className="text-end">
                 <div className="flex justify-end gap-1">
                   <CategoryModalButton variant="child" parentId={c.id} options={parentOptions} save={saveCategory} />
                   <CategoryModalButton

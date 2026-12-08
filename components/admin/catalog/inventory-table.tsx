@@ -65,7 +65,7 @@ export function InventoryTable({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-xl border border-line-soft bg-white">
+      <div data-tour="inv-table" className="overflow-x-auto rounded-xl border border-line-soft bg-white">
         <table className="w-full min-w-[720px] text-[0.8125rem]">
           <thead className="border-b border-line-soft bg-cream-100/70 text-[0.6875rem] text-ink-400">
             <tr>
@@ -85,7 +85,7 @@ export function InventoryTable({
                 </td>
               </tr>
             )}
-            {rows.map((r) => {
+            {rows.map((r, i) => {
               const value = edits[r.id] ?? r.stock;
               const changed = value !== r.stock;
               return (
@@ -117,14 +117,14 @@ export function InventoryTable({
                     )}
                   </td>
                   <td className="px-3 py-2 text-[0.75rem]">{r.sizeLabel ?? '—'}</td>
-                  <td className="px-3 py-2 font-mono text-[0.6875rem] text-ink-500" dir="ltr">
+                  <td data-tour={i === 0 ? 'inv-sku' : undefined} className="px-3 py-2 font-mono text-[0.6875rem] text-ink-500" dir="ltr">
                     {r.sku}
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-tour={i === 0 ? 'inv-status' : undefined} className="px-3 py-2">
                     {r.isActive ? <StockPill stock={value} /> : <span className="text-[0.6875rem]">غیرفعال</span>}
                     {r.isActive && value > 0 && value <= lowThreshold && <span className="ms-1 text-[0.625rem] text-blush-500">کم</span>}
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-tour={i === 0 ? 'inv-stock' : undefined} className="px-3 py-2">
                     <div className="flex items-center gap-1">
                       <button type="button" onClick={() => setStock(r.id, value - 1)} className="flex size-8 items-center justify-center rounded-md border border-line text-ink-500 hover:border-sage-400" aria-label="کم کردن">
                         <Minus className="size-3" />

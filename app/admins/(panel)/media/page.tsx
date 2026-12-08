@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { db } from '@/lib/db';
 import { AdminPageHeader } from '@/components/admin/ui';
 import { MediaManager } from '@/components/admin/media/media-manager';
@@ -16,6 +17,8 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
       <AdminPageHeader
         title="رسانه"
         description={`مدیریت همهٔ تصاویر، ویدیوها و فایل‌های سایت در پوشه‌ها · ${fa.format(agg._count._all)} فایل · ${formatBytes(Number(agg._sum.size ?? 0))} در فضای ابری`}
+        tour="page-header"
+        action={<TourButton tour="media" />}
       />
       <MediaManager mode="page" autoUpload={upload === '1'} />
     </>

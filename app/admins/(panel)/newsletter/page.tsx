@@ -8,6 +8,7 @@ import { Badge, EmptyRow, Pagination, SearchBar, Table, Td, Th, THead, Tr, fa, p
 import { fDateTime, one, type SP } from '@/lib/admin/sales/shared';
 import { deleteSubscriberAction, toggleSubscriberAction } from './actions';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 
 export const metadata: Metadata = { title: 'خبرنامه' };
 
@@ -27,15 +28,19 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
       <AdminPageHeader
         title="خبرنامه"
         description={`${fa(active)} مشترک فعال`}
+        tour="page-header"
         action={
-          <a href="/api/admin/newsletter/export" className={adminBtn('outline')}>
-            <Download className="size-4" strokeWidth={1.8} />
-            خروجی CSV
-          </a>
+          <>
+            <TourButton tour="newsletter" />
+            <a href="/api/admin/newsletter/export" data-tour="newsletter-export" className={adminBtn('outline')}>
+              <Download className="size-4" strokeWidth={1.8} />
+              خروجی CSV
+            </a>
+          </>
         }
       />
-      <SearchBar action="/admins/newsletter" defaultValue={q} placeholder="ایمیل یا شماره…" />
-      <Table>
+      <SearchBar tour="newsletter-search" action="/admins/newsletter" defaultValue={q} placeholder="ایمیل یا شماره…" />
+      <Table tour="newsletter-table">
         <THead>
           <Th>ایمیل / موبایل</Th>
           <Th>وضعیت</Th>
@@ -44,12 +49,12 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
         </THead>
         <tbody>
           {rows.length === 0 && <EmptyRow colSpan={4}>هنوز مشترکی ندارید.</EmptyRow>}
-          {rows.map((s) => (
+          {rows.map((s, i) => (
             <Tr key={String(s.id)}>
               <Td><span dir="ltr">{s.contact}</span></Td>
-              <Td>{s.isActive ? <Badge tone="bg-sage-100 text-sage-700">فعال</Badge> : <Badge>لغو اشتراک</Badge>}</Td>
+              <Td tour={i === 0 ? 'subscriber-state' : undefined}>{s.isActive ? <Badge tone="bg-sage-100 text-sage-700">فعال</Badge> : <Badge>لغو اشتراک</Badge>}</Td>
               <Td className="text-[0.75rem] text-ink-500">{fDateTime(s.createdAt)}</Td>
-              <Td className="text-end">
+              <Td tour={i === 0 ? 'subscriber-actions' : undefined} className="text-end">
                 <div className="flex justify-end gap-1.5">
                   <ConfirmAction action={toggleSubscriberAction} fields={{ id: String(s.id) }} confirm={s.isActive ? 'اشتراک غیرفعال شود؟' : 'اشتراک فعال شود؟'} variant="outline" label={s.isActive ? 'غیرفعال' : 'فعال'} />
                   <ConfirmAction action={deleteSubscriberAction} fields={{ id: String(s.id) }} confirm="این مشترک حذف شود؟" label="حذف" />
@@ -59,7 +64,9 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
           ))}
         </tbody>
       </Table>
-      <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/newsletter" params={{ q }} />
+      <div data-tour="pagination">
+        <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/newsletter" params={{ q }} />
+      </div>
     </>
   );
 }

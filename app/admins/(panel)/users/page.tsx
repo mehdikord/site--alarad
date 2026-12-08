@@ -9,6 +9,7 @@ import { Badge, EmptyRow, FilterTabs, Pagination, SearchBar, Table, Td, Th, THea
 import { toman } from '@/lib/format';
 import { fDate, one, SALE_WHERE, type SP } from '@/lib/admin/sales/shared';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 
 export const metadata: Metadata = { title: 'کاربران' };
 
@@ -41,9 +42,16 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       <AdminPageHeader
         title="کاربران"
         description="مشتریان ثبت‌نام‌کرده با شمارهٔ موبایل"
-        action={<UserModalButton action={createUserAction} />}
+        tour="page-header"
+        action={
+          <>
+            <TourButton tour="users" />
+            <UserModalButton tour="new-user" action={createUserAction} />
+          </>
+        }
       />
       <FilterTabs
+        tour="status-tabs"
         active={state || 'all'}
         items={[
           { value: 'all', label: 'همه', href: href(''), count: activeCount + inactiveCount },
@@ -51,8 +59,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           { value: 'inactive', label: 'غیرفعال', href: href('inactive'), count: inactiveCount },
         ]}
       />
-      <SearchBar action="/admins/users" defaultValue={q} placeholder="نام، موبایل یا ایمیل…" hidden={{ state }} />
-      <Table>
+      <SearchBar tour="user-search" action="/admins/users" defaultValue={q} placeholder="نام، موبایل یا ایمیل…" hidden={{ state }} />
+      <Table tour="users-table">
         <THead>
           <Th>کاربر</Th>
           <Th>موبایل</Th>
@@ -64,25 +72,27 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         </THead>
         <tbody>
           {users.length === 0 && <EmptyRow colSpan={7}>کاربری پیدا نشد.</EmptyRow>}
-          {users.map((u) => (
+          {users.map((u, i) => (
             <Tr key={String(u.id)}>
-              <Td>
+              <Td tour={i === 0 ? 'user-link' : undefined}>
                 <Link href={`/admins/users/${u.id}`} className="font-medium text-ink-900 hover:text-sage-700">
                   {u.name || 'بدون نام'}
                 </Link>
                 {u.email && <p className="text-[0.6875rem] text-ink-400" dir="ltr">{u.email}</p>}
               </Td>
               <Td><span dir="ltr">{u.phone}</span></Td>
-              <Td>{fa(u._count.orders)}</Td>
+              <Td tour={i === 0 ? 'user-orders' : undefined}>{fa(u._count.orders)}</Td>
               <Td className="whitespace-nowrap">{toman(spentBy.get(String(u.id)) ?? 0)}</Td>
-              <Td>{u.isActive ? <Badge tone="bg-sage-100 text-sage-700">فعال</Badge> : <Badge>غیرفعال</Badge>}</Td>
+              <Td tour={i === 0 ? 'user-state' : undefined}>{u.isActive ? <Badge tone="bg-sage-100 text-sage-700">فعال</Badge> : <Badge>غیرفعال</Badge>}</Td>
               <Td className="text-[0.75rem] text-ink-500">{fDate(u.createdAt)}</Td>
               <Td className="text-[0.75rem] text-ink-500">{fDate(u.lastLoginAt)}</Td>
             </Tr>
           ))}
         </tbody>
       </Table>
-      <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/users" params={{ q, state }} />
+      <div data-tour="pagination">
+        <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/users" params={{ q, state }} />
+      </div>
     </>
   );
 }

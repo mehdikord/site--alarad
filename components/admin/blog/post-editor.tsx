@@ -99,7 +99,7 @@ export function PostEditor({
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-4">
           <section className="overflow-hidden rounded-2xl border border-line-soft bg-white">
-            <div className="border-b border-line-soft px-4 pb-3 pt-5 sm:px-6">
+            <div data-tour="post-title" className="border-b border-line-soft px-4 pb-3 pt-5 sm:px-6">
               <label htmlFor="post-title" className="sr-only">
                 عنوان مطلب
               </label>
@@ -113,7 +113,7 @@ export function PostEditor({
                 className="w-full bg-transparent text-[1.5rem] font-bold leading-10 text-ink-900 outline-none placeholder:text-ink-200"
               />
               {err('title') && <p className="mt-1 text-[0.6875rem] text-blush-500">{err('title')}</p>}
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-ink-400">
+              <div data-tour="post-slug" className="mt-2 flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-ink-400">
                 <span>نشانی:</span>
                 <span dir="ltr" className="font-mono text-ink-500">
                   /blog/
@@ -130,7 +130,7 @@ export function PostEditor({
               </div>
               {err('slug') && <p className="mt-1 text-[0.6875rem] text-blush-500">{err('slug')}</p>}
             </div>
-            <div className="p-3 sm:p-4">
+            <div data-tour="post-content" className="p-3 sm:p-4">
               <RichEditor
                 value={initial.content}
                 onChange={(html) => set('content', html)}
@@ -141,13 +141,13 @@ export function PostEditor({
             </div>
           </section>
 
-          <Panel title="خلاصه" description="در فهرست مطالب و کارت‌ها نمایش داده می‌شود؛ خالی بگذارید تا از ابتدای متن ساخته شود.">
+          <Panel tour="post-excerpt" title="خلاصه" description="در فهرست مطالب و کارت‌ها نمایش داده می‌شود؛ خالی بگذارید تا از ابتدای متن ساخته شود.">
             <FieldShell error={err('excerpt')} aside={`${faNum.format(p.excerpt.length)} / ۱۰۰۰`}>
               <textarea maxLength={1000} className={cn(adminInput, 'h-auto min-h-24 py-2.5 leading-7')} value={p.excerpt} onChange={(e) => set('excerpt', e.target.value)} />
             </FieldShell>
           </Panel>
 
-          <Panel title="سئو" description="عنوان و توضیحی که در نتایج جست‌وجو دیده می‌شود.">
+          <Panel tour="post-seo" title="سئو" description="عنوان و توضیحی که در نتایج جست‌وجو دیده می‌شود.">
             <div className="grid gap-3">
               <FieldShell label="عنوان متا" hint="خالی = عنوان مطلب" aside={`${faNum.format(p.metaTitle.length)} / ۶۰`}>
                 <input className={adminInput} maxLength={255} value={p.metaTitle} onChange={(e) => set('metaTitle', e.target.value)} />
@@ -170,6 +170,7 @@ export function PostEditor({
         {/* ── sidebar ── */}
         <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
           <Panel
+            tour="post-publish"
             title="انتشار"
             action={
               isPublished && initial.id && initial.slug ? (
@@ -181,7 +182,7 @@ export function PostEditor({
             }
           >
             <div className="space-y-3">
-              <FieldShell label="وضعیت">
+              <FieldShell label="وضعیت" tour="post-status">
                 <select className={adminInput} value={p.status} onChange={(e) => set('status', e.target.value as PostStatus)}>
                   {Object.entries(POST_STATUS).map(([k, v]) => (
                     <option key={k} value={k}>
@@ -191,14 +192,15 @@ export function PostEditor({
                 </select>
               </FieldShell>
               <FieldShell
+                tour="post-date"
                 label="تاریخ انتشار"
                 error={err('publishedAt')}
                 hint={p.publishedAt && new Date(p.publishedAt) > new Date() ? 'تاریخ آینده: مطلب در این زمان منتشر می‌شود (زمان‌بندی‌شده).' : 'خالی = هنگام انتشار؛ تاریخ آینده یعنی زمان‌بندی‌شده'}
               >
                 <JalaliDatePicker mode="datetime" value={p.publishedAt} onChange={(v) => set('publishedAt', v)} defaultTime="now" placeholder="هنگام انتشار" aria-label="تاریخ انتشار" />
               </FieldShell>
-              <Toggle label="مطلب ویژه" hint="در بالای صفحهٔ وبلاگ برجسته می‌شود" checked={p.isFeatured} onChange={(v) => set('isFeatured', v)} />
-              <div className="flex gap-2 pt-1">
+              <Toggle tour="post-featured" label="مطلب ویژه" hint="در بالای صفحهٔ وبلاگ برجسته می‌شود" checked={p.isFeatured} onChange={(v) => set('isFeatured', v)} />
+              <div data-tour="post-save" className="flex gap-2 pt-1">
                 <button type="button" disabled={saving} onClick={() => onSave()} className={cn(adminBtn(isPublished ? 'primary' : 'outline'), 'flex-1')}>
                   {saving && <Loader2 className="size-3.5 animate-spin" />}
                   {p.id ? 'ذخیره' : isPublished ? 'انتشار' : 'ذخیرهٔ پیش‌نویس'}
@@ -213,7 +215,7 @@ export function PostEditor({
             </div>
           </Panel>
 
-          <Panel title="دسته‌بندی">
+          <Panel tour="post-category" title="دسته‌بندی">
             <FieldShell error={err('postCategoryId')} hint={categories.length === 0 ? undefined : 'اختیاری'}>
               {categories.length === 0 ? (
                 <p className="text-[0.75rem] text-ink-400">
@@ -236,7 +238,7 @@ export function PostEditor({
             </FieldShell>
           </Panel>
 
-          <Panel title="تصویر شاخص" description="در بالای مطلب و کارت‌های وبلاگ؛ نسبت ۱۶:۹ پیشنهاد می‌شود.">
+          <Panel tour="post-cover" title="تصویر شاخص" description="در بالای مطلب و کارت‌های وبلاگ؛ نسبت ۱۶:۹ پیشنهاد می‌شود.">
             <MediaField
               value={p.coverId && p.coverUrl ? { id: p.coverId, url: p.coverUrl, blur: p.coverBlur, type: 'image' } : null}
               onChange={(m) => {

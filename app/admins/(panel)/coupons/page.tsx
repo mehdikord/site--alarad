@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Trash2 } from 'lucide-react';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { AdminPageHeader } from '@/components/admin/ui';
 import { ConfirmAction } from '@/components/admin/form';
 import { Badge, EmptyRow, SearchBar, Table, Td, Th, THead, Tr, fa } from '@/components/admin/table';
@@ -38,8 +39,18 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <AdminPageHeader title="کدهای تخفیف" description="کدهای درصدی و مبلغ ثابت با محدودیت زمان و تعداد استفاده" action={<CouponModalButton save={saveCouponAction} />} />
-      <Table toolbar={<SearchBar action="/admins/coupons" defaultValue={q} placeholder="کد یا عنوان…" />}>
+      <AdminPageHeader
+        title="کدهای تخفیف"
+        description="کدهای درصدی و مبلغ ثابت با محدودیت زمان و تعداد استفاده"
+        tour="page-header"
+        action={
+          <>
+            <TourButton tour="coupons" />
+            <CouponModalButton tour="new-coupon" save={saveCouponAction} />
+          </>
+        }
+      />
+      <Table tour="coupons-table" toolbar={<SearchBar tour="coupon-search" action="/admins/coupons" defaultValue={q} placeholder="کد یا عنوان…" />}>
         <THead>
           <Th>کد</Th>
           <Th>تخفیف</Th>
@@ -51,7 +62,7 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
         </THead>
         <tbody>
           {coupons.length === 0 && <EmptyRow colSpan={7}>{q ? 'کدی با این جست‌وجو پیدا نشد.' : 'کد تخفیفی ثبت نشده است.'}</EmptyRow>}
-          {coupons.map((c) => {
+          {coupons.map((c, i) => {
             const st = stateOf(c);
             return (
               <Tr key={String(c.id)}>
@@ -77,12 +88,12 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
                   {c.startsAt ? `از ${fDate(c.startsAt)}` : 'از اکنون'}
                   <p>{c.expiresAt ? `تا ${fDate(c.expiresAt)}` : 'بدون انقضا'}</p>
                 </Td>
-                <Td>
+                <Td tour={i === 0 ? 'coupon-state' : undefined}>
                   <Badge dot tone={st.tone}>
                     {st.label}
                   </Badge>
                 </Td>
-                <Td className="text-end">
+                <Td tour={i === 0 ? 'coupon-actions' : undefined} className="text-end">
                   <div className="flex justify-end gap-1">
                     <CouponModalButton
                       save={saveCouponAction}

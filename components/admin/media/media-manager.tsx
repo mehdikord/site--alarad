@@ -36,6 +36,8 @@ export function MediaManager({ mode = 'page', accept = 'any', multiple = false, 
   const notify = useUi((s) => s.notify);
   const confirm = useConfirm();
   const picker = mode === 'picker';
+  /** guided-tour anchors — page mode only, so the picker inside other forms never duplicates them */
+  const tour = (id: string) => (picker ? undefined : id);
   const lockedType: MediaKind | '' = accept === 'any' ? '' : accept;
 
   const { folders, reload: reloadFolders } = useFolders();
@@ -240,12 +242,13 @@ export function MediaManager({ mode = 'page', accept = 'any', multiple = false, 
       />
 
       {/* ── folder tree ── */}
-      <aside className="hidden w-[232px] shrink-0 flex-col border-e border-line-soft bg-cream-50/60 md:flex">
+      <aside data-tour={tour('media-folders')} className="hidden w-[232px] shrink-0 flex-col border-e border-line-soft bg-cream-50/60 md:flex">
         <div className="flex items-center justify-between px-3 pb-2 pt-3.5">
           <p className="text-[0.6875rem] font-semibold text-ink-500">پوشه‌ها</p>
           <button
             type="button"
             onClick={() => setFolderDialog({ mode: 'create', parentId: currentFolderId })}
+            data-tour={tour('media-new-folder')}
             className={adminBtn('ghost', 'icon-sm')}
             title="پوشهٔ جدید"
             aria-label="پوشهٔ جدید"
@@ -283,8 +286,9 @@ export function MediaManager({ mode = 'page', accept = 'any', multiple = false, 
       {/* ── main ── */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* toolbar */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-line-soft px-3 py-2.5 sm:px-4">
+        <div data-tour={tour('media-toolbar')} className="flex flex-wrap items-center gap-2 border-b border-line-soft px-3 py-2.5 sm:px-4">
           <select
+            data-tour={tour('media-folder-select')}
             className={cn(adminInput, 'h-9 w-auto max-w-[44vw] md:hidden')}
             value={String(query.folder)}
             onChange={(e) => openFolder(e.target.value === 'all' || e.target.value === 'root' ? e.target.value : Number(e.target.value))}
@@ -299,7 +303,7 @@ export function MediaManager({ mode = 'page', accept = 'any', multiple = false, 
               </option>
             ))}
           </select>
-          <label className="relative min-w-[160px] flex-1">
+          <label data-tour={tour('media-search')} className="relative min-w-[160px] flex-1">
             <span className="sr-only">جست‌وجوی فایل</span>
             <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-300" strokeWidth={1.8} />
             <input
@@ -310,7 +314,7 @@ export function MediaManager({ mode = 'page', accept = 'any', multiple = false, 
             />
           </label>
           {!lockedType && (
-            <select className={cn(adminInput, 'h-9 w-auto')} value={query.type} onChange={(e) => setQuery((q) => ({ ...q, type: e.target.value as MediaKind | '' }))} aria-label="نوع فایل">
+            <select data-tour={tour('media-type')} className={cn(adminInput, 'h-9 w-auto')} value={query.type} onChange={(e) => setQuery((q) => ({ ...q, type: e.target.value as MediaKind | '' }))} aria-label="نوع فایل">
               <option value="">همهٔ انواع</option>
               <option value="image">تصویر</option>
               <option value="video">ویدیو</option>
@@ -318,13 +322,13 @@ export function MediaManager({ mode = 'page', accept = 'any', multiple = false, 
               <option value="document">سند</option>
             </select>
           )}
-          <select className={cn(adminInput, 'hidden h-9 w-auto sm:block')} value={query.sort} onChange={(e) => setQuery((q) => ({ ...q, sort: e.target.value as ListQuery['sort'] }))} aria-label="مرتب‌سازی">
+          <select data-tour={tour('media-sort')} className={cn(adminInput, 'hidden h-9 w-auto sm:block')} value={query.sort} onChange={(e) => setQuery((q) => ({ ...q, sort: e.target.value as ListQuery['sort'] }))} aria-label="مرتب‌سازی">
             <option value="newest">جدیدترین</option>
             <option value="oldest">قدیمی‌ترین</option>
             <option value="name">نام</option>
             <option value="size">حجم</option>
           </select>
-          <div className="hidden items-center rounded-xl border border-line p-0.5 sm:flex">
+          <div data-tour={tour('media-view')} className="hidden items-center rounded-xl border border-line p-0.5 sm:flex">
             {(['grid', 'list'] as const).map((v) => (
               <button
                 key={v}
@@ -338,14 +342,14 @@ export function MediaManager({ mode = 'page', accept = 'any', multiple = false, 
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => fileInput.current?.click()} className={adminBtn('primary', 'sm')}>
+          <button type="button" data-tour={tour('media-upload')} onClick={() => fileInput.current?.click()} className={adminBtn('primary', 'sm')}>
             <UploadCloud className="size-4" strokeWidth={1.8} />
             بارگذاری
           </button>
         </div>
 
         {/* breadcrumb + selection bar */}
-        <div className="flex min-h-11 items-center gap-2 border-b border-line-soft bg-cream-50/40 px-3 sm:px-4">
+        <div data-tour={tour('media-bar')} className="flex min-h-11 items-center gap-2 border-b border-line-soft bg-cream-50/40 px-3 sm:px-4">
           <AnimatePresence mode="wait" initial={false}>
             {selected.length > 0 && !picker ? (
               <motion.div key="sel" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} className="flex flex-1 items-center gap-2">
@@ -393,7 +397,7 @@ export function MediaManager({ mode = 'page', accept = 'any', multiple = false, 
         {uploader.tasks.length > 0 && <UploadQueue tasks={uploader.tasks} onClear={uploader.clear} />}
 
         {/* items */}
-        <div className="admin-scroll-light relative min-h-0 flex-1 overflow-y-auto p-3 sm:p-4" onClick={(e) => e.target === e.currentTarget && setSelected([])}>
+        <div data-tour={tour('media-items')} className="admin-scroll-light relative min-h-0 flex-1 overflow-y-auto p-3 sm:p-4" onClick={(e) => e.target === e.currentTarget && setSelected([])}>
           {subfolders.length > 0 && (
             <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
               {subfolders.map((f) => (
@@ -482,7 +486,7 @@ export function MediaManager({ mode = 'page', accept = 'any', multiple = false, 
       </div>
 
       {/* ── details ── */}
-      <aside className={cn('hidden shrink-0 border-s border-line-soft xl:flex xl:flex-col', picker ? 'w-[280px]' : 'w-[320px]')}>
+      <aside data-tour={tour('media-details')} className={cn('hidden shrink-0 border-s border-line-soft xl:flex xl:flex-col', picker ? 'w-[280px]' : 'w-[320px]')}>
         {focused ? (
           <DetailsPanel key={focused.id} item={focused} folders={folders} onSaved={updateItem} onDelete={() => void deleteItems([focused.id])} onMoved={() => void list.reload()} compact={picker} />
         ) : (
@@ -1159,7 +1163,7 @@ function FolderDialog({
       icon={<FolderPlus className="size-[18px]" strokeWidth={1.8} />}
     >
       <form onSubmit={submit} className="space-y-3.5">
-        <label className="block">
+        <label className="block" data-tour="folder-name">
           <span className="mb-1.5 block text-[0.75rem] font-medium text-ink-700">نام پوشه</span>
           <input
             data-autofocus
@@ -1176,7 +1180,7 @@ function FolderDialog({
           />
           {errors.name && <span className="mt-1 block text-[0.6875rem] text-blush-500">{errors.name}</span>}
         </label>
-        <label className="block">
+        <label className="block" data-tour="folder-slug">
           <span className="mb-1.5 block text-[0.75rem] font-medium text-ink-700">نامک (لاتین)</span>
           <input
             value={slug}
@@ -1193,7 +1197,7 @@ function FolderDialog({
           />
           {errors.slug ? <span className="mt-1 block text-[0.6875rem] text-blush-500">{errors.slug}</span> : <span className="mt-1 block font-mono text-[0.625rem] text-ink-300" dir="ltr">{preview}</span>}
         </label>
-        <label className="block">
+        <label className="block" data-tour="folder-parent">
           <span className="mb-1.5 block text-[0.75rem] font-medium text-ink-700">داخل پوشهٔ</span>
           <select value={parent} onChange={(e) => setParent(e.target.value)} className={adminInput}>
             <option value="root">ریشه</option>
@@ -1205,7 +1209,7 @@ function FolderDialog({
             ))}
           </select>
         </label>
-        <div className="flex justify-end gap-2 pt-2">
+        <div data-tour="folder-submit" className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onClose} className={adminBtn('ghost')}>
             انصراف
           </button>

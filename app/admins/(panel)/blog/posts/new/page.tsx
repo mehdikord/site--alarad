@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { db } from '@/lib/db';
 import { AdminPageHeader } from '@/components/admin/ui';
 import { PostEditor } from '@/components/admin/blog/post-editor';
@@ -17,7 +18,7 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
   if (options.some((c) => c.id === Number(category))) initial.postCategoryId = Number(category);
   return (
     <>
-      <AdminPageHeader eyebrow="وبلاگ" title="مطلب جدید" description="تا زمان انتشار، مطلب فقط در پنل مدیریت دیده می‌شود." />
+      <AdminPageHeader eyebrow="وبلاگ" title="مطلب جدید" description="تا زمان انتشار، مطلب فقط در پنل مدیریت دیده می‌شود." tour="page-header" action={<TourButton tour="blog-post-new" />} />
       <PostEditor initial={initial} categories={options} save={savePost} />
     </>
   );

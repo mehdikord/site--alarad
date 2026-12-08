@@ -46,7 +46,7 @@ const EMPTY: CouponValues = {
   isActive: true,
 };
 
-export function CouponModalButton({ values, save, usages }: { values?: CouponValues; save: Action; usages?: CouponUsageRow[] }) {
+export function CouponModalButton({ values, save, usages, tour }: { values?: CouponValues; save: Action; usages?: CouponUsageRow[]; tour?: string }) {
   const v = values ?? EMPTY;
   const [type, setType] = React.useState(v.type);
   const [startsAt, setStartsAt] = React.useState(v.startsAt);
@@ -54,6 +54,7 @@ export function CouponModalButton({ values, save, usages }: { values?: CouponVal
   return (
     <ModalFormButton
       action={save}
+      tour={tour}
       {...(values
         ? { label: 'ویرایش', icon: <Pencil className="size-3.5" />, variant: 'outline' as const, size: 'xs' as const }
         : { label: 'کد جدید', icon: <Plus className="size-4" />, variant: 'primary' as const })}
@@ -61,12 +62,13 @@ export function CouponModalButton({ values, save, usages }: { values?: CouponVal
       description="تخفیف درصدی یا مبلغ ثابت، با محدودیت زمان، مبلغ سفارش و تعداد استفاده."
       submitLabel={values ? 'ذخیرهٔ تغییرات' : 'ساخت کد'}
       modalSize="lg"
-      footerStart={<Toggle name="isActive" label="فعال" defaultChecked={v.isActive} />}
+      footerStart={<Toggle tour="coupon-active" name="isActive" label="فعال" defaultChecked={v.isActive} />}
     >
       {v.id && <input type="hidden" name="id" value={v.id} />}
       <div className="space-y-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
+            tour="coupon-code"
             name="code"
             label="کد"
             defaultValue={v.code}
@@ -78,10 +80,10 @@ export function CouponModalButton({ values, save, usages }: { values?: CouponVal
             hint="حروف انگلیسی، عدد، - و _"
             data-autofocus
           />
-          <TextField name="title" label="عنوان" defaultValue={v.title} required maxLength={255} placeholder="۲۰٪ تخفیف تابستانه" />
+          <TextField tour="coupon-title" name="title" label="عنوان" defaultValue={v.title} required maxLength={255} placeholder="۲۰٪ تخفیف تابستانه" />
         </div>
 
-        <FormSection title="مقدار تخفیف">
+        <FormSection tour="coupon-value" title="مقدار تخفیف">
           <div className="grid gap-3 sm:grid-cols-3">
             <SelectField
               name="type"
@@ -114,7 +116,7 @@ export function CouponModalButton({ values, save, usages }: { values?: CouponVal
           </div>
         </FormSection>
 
-        <FormSection title="شرایط و محدودیت‌ها">
+        <FormSection tour="coupon-limits" title="شرایط و محدودیت‌ها">
           <div className="grid gap-3 sm:grid-cols-3">
             <TextField name="minOrderAmount" label="حداقل مبلغ سفارش" defaultValue={v.minOrderAmount} inputMode="numeric" ltr hint="تومان؛ خالی = بدون حداقل" />
             <TextField name="usageLimit" label="سقف کل استفاده" defaultValue={v.usageLimit} inputMode="numeric" ltr hint="خالی = نامحدود" />
@@ -122,7 +124,7 @@ export function CouponModalButton({ values, save, usages }: { values?: CouponVal
           </div>
         </FormSection>
 
-        <FormSection title="بازهٔ اعتبار" description="خالی بگذارید تا کد از همین حالا و بدون انقضا معتبر باشد.">
+        <FormSection tour="coupon-dates" title="بازهٔ اعتبار" description="خالی بگذارید تا کد از همین حالا و بدون انقضا معتبر باشد.">
           <div className="grid gap-3 sm:grid-cols-2">
             <DateField name="startsAt" mode="datetime" label="شروع" value={startsAt} onChange={setStartsAt} max={expiresAt || undefined} placeholder="از همین حالا" />
             <DateField

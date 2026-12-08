@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Trash2 } from 'lucide-react';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { AdminPageHeader } from '@/components/admin/ui';
 import { ConfirmAction } from '@/components/admin/form';
 import { Badge, EmptyRow, Table, Td, Th, THead, Tr, fa } from '@/components/admin/table';
@@ -16,8 +17,16 @@ export default async function PostCategoriesPage() {
   const rows = await db.postCategory.findMany({ orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }], include: { _count: { select: { posts: true } } } });
   return (
     <>
-      <AdminPageHeader eyebrow="وبلاگ" title="دسته‌ها" description="دسته‌بندی مطالب وبلاگ؛ در فیلتر صفحهٔ وبلاگ نمایش داده می‌شوند." action={<PostCategoryModalButton save={savePostCategory} />} />
-      <Table>
+      <AdminPageHeader eyebrow="وبلاگ" title="دسته‌ها" description="دسته‌بندی مطالب وبلاگ؛ در فیلتر صفحهٔ وبلاگ نمایش داده می‌شوند."
+        tour="page-header"
+        action={
+          <>
+            <TourButton tour="blog-categories" />
+            <PostCategoryModalButton tour="new-blog-category" save={savePostCategory} />
+          </>
+        }
+      />
+      <Table tour="blog-categories-table">
         <THead>
           <Th>نام</Th>
           <Th>نامک</Th>
@@ -28,7 +37,7 @@ export default async function PostCategoriesPage() {
         </THead>
         <tbody>
           {rows.length === 0 && <EmptyRow colSpan={6}>هنوز دسته‌ای برای وبلاگ ساخته نشده است.</EmptyRow>}
-          {rows.map((c) => (
+          {rows.map((c, i) => (
             <Tr key={String(c.id)}>
               <Td>
                 <p className="font-medium text-ink-900">{c.name}</p>
@@ -37,7 +46,7 @@ export default async function PostCategoriesPage() {
               <Td>
                 <code className="text-[0.75rem] text-ink-500">{c.slug}</code>
               </Td>
-              <Td className="text-center tabular-nums">
+              <Td tour={i === 0 ? 'blog-cat-posts' : undefined} className="text-center tabular-nums">
                 {c._count.posts ? (
                   <Link href={`/admins/blog/posts?category=${c.id}`} className="text-sage-700 hover:underline">
                     {fa(c._count.posts)}
@@ -56,7 +65,7 @@ export default async function PostCategoriesPage() {
                   <Badge dot>غیرفعال</Badge>
                 )}
               </Td>
-              <Td className="text-end">
+              <Td tour={i === 0 ? 'blog-cat-actions' : undefined} className="text-end">
                 <div className="flex justify-end gap-1">
                   <PostCategoryModalButton
                     save={savePostCategory}

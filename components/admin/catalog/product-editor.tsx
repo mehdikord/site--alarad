@@ -207,21 +207,21 @@ export function ProductEditor({
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-4">
           {/* ── basic ── */}
-          <Panel title="اطلاعات اصلی">
+          <Panel tour="product-basic" title="اطلاعات اصلی">
             <div className="grid gap-3 sm:grid-cols-2">
-              <FieldShell label="نام محصول" error={err('name')} required className="sm:col-span-2">
+              <FieldShell tour="product-name" label="نام محصول" error={err('name')} required className="sm:col-span-2">
                 <input className={cn(adminInput, err('name') && 'border-blush-300')} value={p.name} onChange={(e) => set('name', e.target.value)} />
               </FieldShell>
-              <FieldShell label="زیرعنوان" hint="یک خط کوتاه زیر نام محصول">
+              <FieldShell tour="product-subtitle" label="زیرعنوان" hint="یک خط کوتاه زیر نام محصول">
                 <input className={adminInput} value={p.subtitle} onChange={(e) => set('subtitle', e.target.value)} />
               </FieldShell>
-              <FieldShell label="نامک (slug)" error={err('slug')} hint="خالی = از روی نام ساخته می‌شود">
+              <FieldShell tour="product-slug" label="نامک (slug)" error={err('slug')} hint="خالی = از روی نام ساخته می‌شود">
                 <input dir="ltr" className={cn(adminInput, 'text-left', err('slug') && 'border-blush-300')} value={p.slug} onChange={(e) => set('slug', e.target.value)} />
               </FieldShell>
-              <FieldShell label="معرفی کوتاه" hint="۲ تا ۳ جملهٔ ساده کنار گالری محصول؛ پاراگراف‌ها را با یک خط خالی جدا کنید." aside={`${faNum.format(p.shortDescription.length)} / ۲۰۰۰`} className="sm:col-span-2">
+              <FieldShell tour="product-short" label="معرفی کوتاه" hint="۲ تا ۳ جملهٔ ساده کنار گالری محصول؛ پاراگراف‌ها را با یک خط خالی جدا کنید." aside={`${faNum.format(p.shortDescription.length)} / ۲۰۰۰`} className="sm:col-span-2">
                 <textarea maxLength={2000} className={cn(adminInput, 'h-auto min-h-28 py-2.5 leading-7')} value={p.shortDescription} onChange={(e) => set('shortDescription', e.target.value)} />
               </FieldShell>
-              <FieldShell label="مخاطب">
+              <FieldShell tour="product-audience" label="مخاطب">
                 <select className={adminInput} value={p.audience} onChange={(e) => set('audience', e.target.value as ProductPayload['audience'])}>
                   {Object.entries(AUDIENCE_LABEL).map(([k, v]) => (
                     <option key={k} value={k}>
@@ -234,17 +234,17 @@ export function ProductEditor({
           </Panel>
 
           {/* ── dynamic specs of the category ── */}
-          <div id="product-specs" className="scroll-mt-24">
+          <div id="product-specs" data-tour="product-specs" className="scroll-mt-24">
             <ProductSpecsPanel categoryId={p.categoryId} options={options} values={specVals} onChange={setSpec} errors={errors} />
           </div>
 
           {/* ── full description ── */}
-          <Panel title="توضیحات کامل محصول" description="متن کامل صفحهٔ محصول با تیتر، جدول سایز، تصویر، ویدیو و پیوند.">
+          <Panel tour="product-description" title="توضیحات کامل محصول" description="متن کامل صفحهٔ محصول با تیتر، جدول سایز، تصویر، ویدیو و پیوند.">
             <RichEditor value={initial.description} onChange={(html) => set('description', html)} minHeight={320} error={err('description')} placeholder="داستان محصول، جنس، راهنمای سایز و نکات نگهداری را بنویسید…" />
           </Panel>
 
           {/* ── pricing ── */}
-          <Panel title="قیمت‌گذاری" description="مبالغ به تومان؛ قیمت هر تنوع می‌تواند جداگانه تغییر کند.">
+          <Panel tour="product-pricing" title="قیمت‌گذاری" description="مبالغ به تومان؛ قیمت هر تنوع می‌تواند جداگانه تغییر کند.">
             <div className="grid gap-3 sm:grid-cols-2">
               <FieldShell label="قیمت فروش (تومان)" error={err('price')} required>
                 <input
@@ -274,10 +274,11 @@ export function ProductEditor({
 
           {/* ── images ── */}
           <Panel
+            tour="product-images"
             title="تصاویر محصول"
             description="ترتیب را با کشیدن یا فلش‌ها تغییر دهید؛ اولین تصویر هر رنگ، تصویر کارت محصول است."
             action={
-              <button type="button" onClick={() => setPickerOpen(true)} className={adminBtn('outline', 'sm')}>
+              <button type="button" data-tour="product-images-add" onClick={() => setPickerOpen(true)} className={adminBtn('outline', 'sm')}>
                 <ImagePlus className="size-3.5" />
                 افزودن از رسانه
               </button>
@@ -329,10 +330,10 @@ export function ProductEditor({
           </Panel>
 
           {/* ── variants ── */}
-          <Panel title="تنوع‌ها و موجودی" description="رنگ‌ها و سایزها را انتخاب کنید تا جدول تنوع (رنگ × سایز) ساخته شود.">
+          <Panel tour="product-variants" title="تنوع‌ها و موجودی" description="رنگ‌ها و سایزها را انتخاب کنید تا جدول تنوع (رنگ × سایز) ساخته شود.">
             {err('variants') && <p className="mb-3 text-[0.75rem] text-blush-500">{err('variants')}</p>}
             <div className="space-y-4">
-              <div>
+              <div data-tour="product-colors">
                 <p className="mb-2 text-[0.75rem] font-medium text-ink-700">رنگ‌ها {colorIds.length === 0 && <span className="font-normal text-ink-400">(بدون رنگ)</span>}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {options.colors.map((c) => {
@@ -354,7 +355,7 @@ export function ProductEditor({
                   })}
                 </div>
               </div>
-              <div>
+              <div data-tour="product-sizes">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <p className="text-[0.75rem] font-medium text-ink-700">سایزها</p>
                   <select value={group} onChange={(e) => setGroup(e.target.value)} className={cn(adminInput, 'h-8 w-auto py-0 text-[0.75rem]')}>
@@ -388,7 +389,7 @@ export function ProductEditor({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-end gap-2 rounded-lg bg-cream-100/80 p-2.5">
+              <div data-tour="product-variant-tools" className="flex flex-wrap items-end gap-2 rounded-lg bg-cream-100/80 p-2.5">
                 <label className="block">
                   <span className="mb-1 block text-[0.6875rem] text-ink-500">پیشوند SKU</span>
                   <input dir="ltr" value={skuPrefix} onChange={(e) => setSkuPrefix(e.target.value)} className={cn(adminInput, 'h-8 w-36 text-left')} />
@@ -434,7 +435,7 @@ export function ProductEditor({
                 </span>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-line-soft">
+              <div data-tour="product-variant-table" className="overflow-x-auto rounded-lg border border-line-soft">
                 <table className="w-full min-w-[620px] text-[0.75rem]">
                   <thead className="bg-cream-100/70 text-[0.6875rem] text-ink-400">
                     <tr>
@@ -511,7 +512,7 @@ export function ProductEditor({
           </Panel>
 
           {/* ── seo ── */}
-          <Panel title="سئو">
+          <Panel tour="product-seo" title="سئو">
             <div className="grid gap-3">
               <FieldShell label="عنوان متا" hint={`${faNum.format(p.metaTitle.length)} نویسه`}>
                 <input className={adminInput} value={p.metaTitle} onChange={(e) => set('metaTitle', e.target.value)} placeholder={p.name} />
@@ -525,9 +526,9 @@ export function ProductEditor({
 
         {/* ── sidebar ── */}
         <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          <Panel title="انتشار">
+          <Panel tour="product-publish" title="انتشار">
             <div className="space-y-3">
-              <FieldShell label="وضعیت">
+              <FieldShell tour="product-status" label="وضعیت">
                 <select className={adminInput} value={p.status} onChange={(e) => set('status', e.target.value as ProductPayload['status'])}>
                   {Object.entries(STATUS_LABEL).map(([k, v]) => (
                     <option key={k} value={k}>
@@ -536,8 +537,8 @@ export function ProductEditor({
                   ))}
                 </select>
               </FieldShell>
-              <Toggle label="محصول ویژه" hint="در بخش «پیشنهاد الارادشاپ» نمایش داده می‌شود" checked={p.isFeatured} onChange={(v) => set('isFeatured', v)} />
-              <div className="flex gap-2">
+              <Toggle tour="product-featured" label="محصول ویژه" hint="در بخش «پیشنهاد الارادشاپ» نمایش داده می‌شود" checked={p.isFeatured} onChange={(v) => set('isFeatured', v)} />
+              <div data-tour="product-save" className="flex gap-2">
                 <button type="button" disabled={saving} onClick={() => onSave()} className={cn(adminBtn('primary'), 'flex-1')}>
                   {saving && <Loader2 className="size-3.5 animate-spin" />}
                   {p.id ? 'ذخیرهٔ تغییرات' : 'ساخت محصول'}
@@ -552,7 +553,7 @@ export function ProductEditor({
             </div>
           </Panel>
 
-          <Panel title="دسته‌بندی">
+          <Panel tour="product-category" title="دسته‌بندی">
             <FieldShell error={err('categoryId')}>
               <select
                 className={cn(adminInput, err('categoryId') && 'border-blush-300')}
@@ -575,7 +576,7 @@ export function ProductEditor({
             </Link>
           </Panel>
 
-          <Panel title="ویدیوی محصول" description="اختیاری — در گالری صفحهٔ محصول نمایش داده می‌شود.">
+          <Panel tour="product-video" title="ویدیوی محصول" description="اختیاری — در گالری صفحهٔ محصول نمایش داده می‌شود.">
             <MediaField
               accept="video"
               aspect="aspect-video"
@@ -588,7 +589,7 @@ export function ProductEditor({
             />
           </Panel>
 
-          <Panel title="برچسب‌ها">
+          <Panel tour="product-tags" title="برچسب‌ها">
             {err('tagIds') && <p className="mb-2 text-[0.6875rem] text-blush-500">{err('tagIds')}</p>}
             <div className="flex flex-wrap gap-1.5">
               {options.tags.map((t) => {
@@ -611,7 +612,7 @@ export function ProductEditor({
             </div>
           </Panel>
 
-          <Panel title="نکات برجسته" description="نشان‌های کوتاه کنار قیمت در صفحهٔ محصول (مشخصات فنی در «ویژگی‌های محصول» وارد می‌شود)">
+          <Panel tour="product-highlights" title="نکات برجسته" description="نشان‌های کوتاه کنار قیمت در صفحهٔ محصول (مشخصات فنی در «ویژگی‌های محصول» وارد می‌شود)">
             <div className="space-y-1.5">
               {p.highlights.map((h, i) => (
                 <div key={i} className="flex gap-1.5">

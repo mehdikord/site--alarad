@@ -539,3 +539,147 @@
   from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: none; }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Admin guided tour (driver.js) — popover skin
+   driver.css resets the popover with `all: unset`, so direction & font are set here.
+   ───────────────────────────────────────────────────────────── */
+.driver-popover.admin-tour {
+  direction: rtl;
+  font-family: var(--font-sans);
+  color: var(--color-ink-800);
+  background: var(--color-cream-50);
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  padding: 18px 18px 14px;
+  min-width: 280px;
+  max-width: min(360px, calc(100vw - 24px));
+  box-shadow: var(--shadow-float);
+}
+.driver-popover.admin-tour .driver-popover-arrow { border-color: var(--color-cream-50); }
+.driver-popover.admin-tour .driver-popover-arrow-side-left.driver-popover-arrow,
+.driver-popover.admin-tour .driver-popover-arrow-side-right.driver-popover-arrow,
+.driver-popover.admin-tour .driver-popover-arrow-side-top.driver-popover-arrow,
+.driver-popover.admin-tour .driver-popover-arrow-side-bottom.driver-popover-arrow { border-color: transparent; }
+.driver-popover.admin-tour .driver-popover-arrow-side-left { border-left-color: var(--color-cream-50) !important; }
+.driver-popover.admin-tour .driver-popover-arrow-side-right { border-right-color: var(--color-cream-50) !important; }
+.driver-popover.admin-tour .driver-popover-arrow-side-top { border-top-color: var(--color-cream-50) !important; }
+.driver-popover.admin-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--color-cream-50) !important; }
+
+.driver-popover.admin-tour .driver-popover-title {
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--color-ink-900);
+  padding-inline-end: 28px;
+}
+.driver-popover.admin-tour .driver-popover-description {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.95;
+  color: var(--color-ink-500);
+}
+.driver-popover.admin-tour .driver-popover-description p + p,
+.driver-popover.admin-tour .driver-popover-description p + ul,
+.driver-popover.admin-tour .driver-popover-description ul + p { margin-top: 8px; }
+.driver-popover.admin-tour .driver-popover-description ul { display: grid; gap: 4px; padding-inline-start: 2px; }
+.driver-popover.admin-tour .driver-popover-description li { position: relative; padding-inline-start: 14px; }
+.driver-popover.admin-tour .driver-popover-description li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.8em;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-sage-400);
+}
+.driver-popover.admin-tour .driver-popover-description b { font-weight: 600; color: var(--color-ink-800); }
+.driver-popover.admin-tour .driver-popover-description kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 5px;
+  border: 1px solid var(--color-line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-ink-700);
+  direction: ltr;
+}
+.driver-popover.admin-tour .tour-note {
+  margin-top: 10px !important;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--color-sage-50);
+  border: 1px solid var(--color-sage-100);
+  color: var(--color-sage-700);
+  font-size: 0.75rem;
+  line-height: 1.85;
+}
+.driver-popover.admin-tour .tour-up { color: var(--color-sage-700); font-weight: 600; }
+.driver-popover.admin-tour .tour-down { color: var(--color-blush-500); font-weight: 600; }
+
+.driver-popover.admin-tour .driver-popover-close-btn {
+  top: 12px;
+  left: 12px;
+  right: auto;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--color-ink-300);
+  transition: background-color 0.2s, color 0.2s;
+}
+.driver-popover.admin-tour .driver-popover-close-btn:hover,
+.driver-popover.admin-tour .driver-popover-close-btn:focus-visible { background: var(--color-cream-200); color: var(--color-ink-900); }
+
+.driver-popover.admin-tour .driver-popover-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line-soft);
+  gap: 10px;
+}
+.driver-popover.admin-tour .driver-popover-progress-text {
+  font-family: inherit;
+  font-size: 0.6875rem;
+  color: var(--color-ink-400);
+  white-space: nowrap;
+}
+.driver-popover.admin-tour .driver-popover-navigation-btns { gap: 6px; }
+.driver-popover.admin-tour .driver-popover-navigation-btns button + button { margin-inline-start: 0; }
+.driver-popover.admin-tour .driver-popover-footer-btn {
+  font-family: inherit;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 32px;
+  text-shadow: none;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  color: var(--color-ink-700);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+}
+.driver-popover.admin-tour .driver-popover-footer-btn:hover { background: var(--color-cream-100); border-color: var(--color-ink-200); color: var(--color-ink-900); }
+.driver-popover.admin-tour .driver-popover-footer-btn:active { transform: scale(0.97); }
+.driver-popover.admin-tour .driver-popover-footer-btn:focus-visible { outline: 2px solid var(--color-sage-400); outline-offset: 2px; }
+.driver-popover.admin-tour .driver-popover-next-btn,
+.driver-popover.admin-tour .driver-popover-next-btn:focus-visible {
+  background: var(--color-ink-900);
+  border-color: var(--color-ink-900);
+  color: var(--color-cream-50);
+}
+.driver-popover.admin-tour .driver-popover-next-btn:hover { background: var(--color-ink-800); border-color: var(--color-ink-800); color: var(--color-cream-50); }
+.driver-popover.admin-tour .driver-popover-btn-disabled { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .driver-fade .driver-popover.admin-tour { animation: none; }
+}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Trash2 } from 'lucide-react';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { AdminPageHeader } from '@/components/admin/ui';
 import { ConfirmAction } from '@/components/admin/form';
 import { Badge, EmptyRow, Table, Td, Th, THead, Tr, fa } from '@/components/admin/table';
@@ -27,9 +28,15 @@ export default async function ShippingPage() {
       <AdminPageHeader
         title="روش‌های ارسال"
         description="هزینه، ارسال رایگان، زمان تحویل و محدودهٔ استانی هر روش"
-        action={<ShippingModalButton save={saveShippingAction} provinces={provinces} />}
+        tour="page-header"
+        action={
+          <>
+            <TourButton tour="shipping" />
+            <ShippingModalButton tour="new-shipping" save={saveShippingAction} provinces={provinces} />
+          </>
+        }
       />
-      <Table>
+      <Table tour="shipping-table">
         <THead>
           <Th>روش</Th>
           <Th>هزینه</Th>
@@ -42,7 +49,7 @@ export default async function ShippingPage() {
         </THead>
         <tbody>
           {methods.length === 0 && <EmptyRow colSpan={8}>روش ارسالی تعریف نشده است.</EmptyRow>}
-          {methods.map((m) => (
+          {methods.map((m, i) => (
             <Tr key={String(m.id)}>
               <Td>
                 <p className="font-medium text-ink-900">{m.title}</p>
@@ -50,10 +57,10 @@ export default async function ShippingPage() {
                   {m.code}
                 </p>
               </Td>
-              <Td className="whitespace-nowrap">{m.cost ? toman(m.cost) : 'رایگان'}</Td>
+              <Td tour={i === 0 ? 'shipping-row-cost' : undefined} className="whitespace-nowrap">{m.cost ? toman(m.cost) : 'رایگان'}</Td>
               <Td className="whitespace-nowrap text-[0.75rem]">{m.freeShippingThreshold !== null ? `از ${toman(m.freeShippingThreshold)}` : '—'}</Td>
               <Td className="text-[0.75rem] text-ink-500">{m.eta ?? '—'}</Td>
-              <Td className="max-w-[16rem] text-[0.6875rem] text-ink-500">
+              <Td tour={i === 0 ? 'shipping-row-coverage' : undefined} className="max-w-[16rem] text-[0.6875rem] text-ink-500">
                 {m.provinces.length === 0 ? (
                   'سراسر کشور'
                 ) : (
@@ -63,7 +70,7 @@ export default async function ShippingPage() {
                 )}
               </Td>
               <Td className="tabular-nums">{fa(m._count.orders)}</Td>
-              <Td>
+              <Td tour={i === 0 ? 'shipping-row-status' : undefined}>
                 <div className="flex flex-wrap gap-1">
                   {m.isActive ? (
                     <Badge dot tone="bg-sage-100 text-sage-700">
@@ -75,7 +82,7 @@ export default async function ShippingPage() {
                   {m.supportsCod && <Badge tone="bg-cream-200 text-ink-600">پرداخت در محل</Badge>}
                 </div>
               </Td>
-              <Td className="text-end">
+              <Td tour={i === 0 ? 'shipping-row-actions' : undefined} className="text-end">
                 <div className="flex justify-end gap-1">
                   <ShippingModalButton
                     save={saveShippingAction}

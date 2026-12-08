@@ -9,6 +9,7 @@ import { ORDER_STATUS, PAYMENT_METHOD_LABEL, PAYMENT_STATUS, type OrderStatusKey
 import { toman } from '@/lib/format';
 import { dayEnd, dayStart, fDateTime, one, type SP } from '@/lib/admin/sales/shared';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { JalaliDatePicker } from '@/components/admin/date-picker';
 
 export const metadata: Metadata = { title: 'سفارش‌ها' };
@@ -64,9 +65,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <AdminPageHeader title="سفارش‌ها" description="پیگیری، تغییر وضعیت و ارسال سفارش‌های مشتریان" />
+      <AdminPageHeader title="سفارش‌ها" description="پیگیری، تغییر وضعیت و ارسال سفارش‌های مشتریان" tour="page-header" action={<TourButton tour="orders" />} />
 
       <FilterTabs
+        tour="status-tabs"
         active={STATUSES.includes(status as OrderStatusKey) ? status : 'all'}
         items={[
           { value: 'all', label: 'همه', href: href(''), count: all },
@@ -74,10 +76,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         ]}
       />
 
-      <form action="/admins/orders" method="get" className="mb-4 grid gap-2 rounded-xl border border-line-soft bg-white p-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_auto]">
+      <form action="/admins/orders" method="get" data-tour="order-filters" className="mb-4 grid gap-2 rounded-xl border border-line-soft bg-white p-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_auto]">
         {status && <input type="hidden" name="status" value={status} />}
-        <input name="q" defaultValue={q} placeholder="کد سفارش، نام یا موبایل…" className={adminInput} />
-        <select name="pay" defaultValue={pay} className={adminInput}>
+        <input name="q" defaultValue={q} placeholder="کد سفارش، نام یا موبایل…" data-tour="order-search" className={adminInput} />
+        <select name="pay" defaultValue={pay} data-tour="order-pay-filter" className={adminInput}>
           <option value="">همهٔ وضعیت‌های پرداخت</option>
           {PAY.map((p) => (
             <option key={p} value={p}>{PAYMENT_STATUS[p].label}</option>
@@ -85,7 +87,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </select>
         <JalaliDatePicker name="from" defaultValue={from} placeholder="از تاریخ" aria-label="از تاریخ" />
         <JalaliDatePicker name="to" defaultValue={to} placeholder="تا تاریخ" aria-label="تا تاریخ" />
-        <div className="flex gap-2">
+        <div className="flex gap-2" data-tour="order-filter-submit">
           <button className="h-10 flex-1 rounded-lg bg-ink-900 px-4 text-[0.8125rem] text-cream-50 hover:bg-ink-800">فیلتر</button>
           {(q || pay || from || to) && (
             <Link href={status ? `/admins/orders?status=${status}` : '/admins/orders'} className="flex h-10 items-center rounded-lg border border-line px-3 text-[0.75rem] text-ink-500 hover:bg-cream-100">
@@ -95,7 +97,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </div>
       </form>
 
-      <Table>
+      <Table tour="orders-table">
         <THead>
           <Th>کد سفارش</Th>
           <Th>مشتری</Th>
@@ -108,9 +110,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </THead>
         <tbody>
           {orders.length === 0 && <EmptyRow colSpan={8}>سفارشی با این فیلترها پیدا نشد.</EmptyRow>}
-          {orders.map((o) => (
+          {orders.map((o, i) => (
             <Tr key={String(o.id)}>
-              <Td>
+              <Td tour={i === 0 ? 'order-code' : undefined}>
                 <Link href={`/admins/orders/${o.id}`} className="font-mono text-[0.75rem] font-medium text-ink-900 hover:text-sage-700" dir="ltr">
                   {o.code}
                 </Link>
@@ -122,13 +124,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               <Td className="text-[0.75rem] text-ink-500">{o.province.name}، {o.city.name}</Td>
               <Td>{fa(o.itemCount)}</Td>
               <Td className="whitespace-nowrap font-medium text-ink-900">{toman(o.total)}</Td>
-              <Td>
+              <Td tour={i === 0 ? 'order-payment' : undefined}>
                 <div className="flex flex-col items-start gap-1">
                   <Badge tone={PAYMENT_STATUS[o.paymentStatus].tone}>{PAYMENT_STATUS[o.paymentStatus].label}</Badge>
                   <span className="text-[0.625rem] text-ink-400">{PAYMENT_METHOD_LABEL[o.paymentMethod]}</span>
                 </div>
               </Td>
-              <Td>
+              <Td tour={i === 0 ? 'order-status' : undefined}>
                 <Badge tone={ORDER_STATUS[o.status].tone}>{ORDER_STATUS[o.status].label}</Badge>
               </Td>
               <Td className="whitespace-nowrap text-[0.75rem] text-ink-500">{fDateTime(o.createdAt)}</Td>
@@ -136,7 +138,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           ))}
         </tbody>
       </Table>
-      <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/orders" params={params} />
+      <div data-tour="pagination">
+        <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/orders" params={params} />
+      </div>
     </>
   );
 }

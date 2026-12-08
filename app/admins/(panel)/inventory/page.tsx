@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { getSettings } from '@/lib/settings';
 import { categoryTreeOptions, descendantsOf, pathLabel } from '@/lib/admin/catalog/categories';
 import { AdminPageHeader, KpiCard } from '@/components/admin/ui';
@@ -65,14 +66,20 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <AdminPageHeader title="موجودی انبار" description={`ویرایش سریع موجودی هر تنوع؛ آستانهٔ کم‌موجودی: ${fa(low)} عدد (قابل تغییر در تنظیمات).`} />
+      <AdminPageHeader
+        title="موجودی انبار"
+        description={`ویرایش سریع موجودی هر تنوع؛ آستانهٔ کم‌موجودی: ${fa(low)} عدد (قابل تغییر در تنظیمات).`}
+        tour="page-header"
+        action={<TourButton tour="inventory" />}
+      />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="تنوع‌ها" value={fa(allCount)} />
-        <KpiCard label="کل موجودی" value={`${fa(units._sum.stock ?? 0)} عدد`} delay={0.05} />
-        <KpiCard label="کم‌موجود" value={fa(lowCount)} delay={0.1} />
-        <KpiCard label="ناموجود" value={fa(outCount)} delay={0.15} />
+        <KpiCard tour="inv-variants" label="تنوع‌ها" value={fa(allCount)} />
+        <KpiCard tour="inv-units" label="کل موجودی" value={`${fa(units._sum.stock ?? 0)} عدد`} delay={0.05} />
+        <KpiCard tour="inv-low" label="کم‌موجود" value={fa(lowCount)} delay={0.1} />
+        <KpiCard tour="inv-out" label="ناموجود" value={fa(outCount)} delay={0.15} />
       </div>
       <FilterTabs
+        tour="inv-tabs"
         active={filter}
         items={[
           { value: 'all', label: 'همه', count: allCount, href: href() },
@@ -80,8 +87,8 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
           { value: 'out', label: 'ناموجود', count: outCount, href: href('out') },
         ]}
       />
-      <SearchBar action="/admins/inventory" defaultValue={q} placeholder="نام محصول یا SKU…" hidden={{ filter: filter === 'all' ? undefined : filter }}>
-        <select name="category" defaultValue={categoryId ?? ''} className="h-10 rounded-lg border border-line bg-white px-3 text-[0.8125rem] outline-none focus:border-sage-400">
+      <SearchBar tour="inv-search" action="/admins/inventory" defaultValue={q} placeholder="نام محصول یا SKU…" hidden={{ filter: filter === 'all' ? undefined : filter }}>
+        <select name="category" data-tour="inv-category" defaultValue={categoryId ?? ''} className="h-10 rounded-lg border border-line bg-white px-3 text-[0.8125rem] outline-none focus:border-sage-400">
           <option value="">همهٔ دسته‌ها</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
@@ -109,7 +116,9 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
           isActive: v.isActive,
         }))}
       />
-      <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/inventory" params={{ q: sp.q, filter: sp.filter, category: sp.category }} />
+      <div data-tour="pagination">
+        <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/inventory" params={{ q: sp.q, filter: sp.filter, category: sp.category }} />
+      </div>
     </>
   );
 }

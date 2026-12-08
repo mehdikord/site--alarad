@@ -12,6 +12,7 @@ export function KpiCard({
   trend,
   icon,
   delay = 0,
+  tour,
 }: {
   label: string;
   value: string;
@@ -19,6 +20,8 @@ export function KpiCard({
   trend?: { value: string; up?: boolean };
   icon?: React.ReactNode;
   delay?: number;
+  /** `data-tour` anchor for the guided tour */
+  tour?: string;
 }) {
   const reduce = useReducedMotion();
   return (
@@ -27,6 +30,7 @@ export function KpiCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduce ? { duration: 0 } : { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      data-tour={tour}
       className={cn(adminCard, 'relative overflow-hidden p-4 sm:p-5')}
     >
       <div className="flex items-start justify-between gap-2">
@@ -54,6 +58,7 @@ export function Panel({
   description,
   bodyClassName,
   id,
+  tour,
 }: {
   title?: React.ReactNode;
   action?: React.ReactNode;
@@ -62,9 +67,11 @@ export function Panel({
   description?: React.ReactNode;
   bodyClassName?: string;
   id?: string;
+  /** `data-tour` anchor for the guided tour */
+  tour?: string;
 }) {
   return (
-    <section id={id} className={cn(adminCard, 'scroll-mt-24', className)}>
+    <section id={id} data-tour={tour} className={cn(adminCard, 'scroll-mt-24', className)}>
       {(title || action) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
@@ -143,15 +150,18 @@ export function AdminPageHeader({
   description,
   action,
   eyebrow,
+  tour,
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
   action?: React.ReactNode;
   eyebrow?: React.ReactNode;
+  /** `data-tour` anchor (on the title block) for the guided tour */
+  tour?: string;
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
+      <div className="min-w-0" data-tour={tour}>
         {eyebrow && <p className="mb-1 text-[0.6875rem] font-medium text-sage-600">{eyebrow}</p>}
         <h1 className="text-[1.375rem] font-semibold leading-9 text-ink-900">{title}</h1>
         {description && <p className="mt-1 max-w-[70ch] text-[0.78rem] leading-6 text-ink-400">{description}</p>}

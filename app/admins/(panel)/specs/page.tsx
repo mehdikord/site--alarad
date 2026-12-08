@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ListChecks, Trash2 } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { db } from '@/lib/db';
 import { categoryTreeOptions } from '@/lib/admin/catalog/categories';
 import { specOrder } from '@/lib/admin/catalog/specs';
@@ -39,14 +40,20 @@ export default async function SpecsPage({ searchParams }: { searchParams: Promis
   const catOptions = categories.map((c) => ({ id: c.id, parentId: c.parentId, name: c.name, depth: c.depth }));
   const catName = new Map(categories.map((c) => [c.id, c.name]));
   const rows = type ? specs.filter((s) => s.type === type) : specs;
-  const create = <SpecModalButton categories={catOptions} save={saveSpec} />;
+  const create = <SpecModalButton tour="new-spec" categories={catOptions} save={saveSpec} />;
 
   return (
     <>
       <AdminPageHeader
         title="ویژگی‌های محصول"
         description="فیلدهای مشخصات محصول را یک‌بار تعریف کنید، به دسته‌بندی‌ها وصل کنید و در فرم هر محصول مقدار مخصوص همان محصول را وارد کنید. زیردسته‌ها ویژگی‌های دستهٔ والد را به ارث می‌برند."
-        action={create}
+        tour="page-header"
+        action={
+          <>
+            <TourButton tour="specs" />
+            {create}
+          </>
+        }
       />
 
       {specs.length === 0 ? (
@@ -61,13 +68,14 @@ export default async function SpecsPage({ searchParams }: { searchParams: Promis
       ) : (
         <>
           <FilterTabs
+            tour="spec-tabs"
             active={type ?? 'all'}
             items={[
               { value: 'all', label: 'همه', count: specs.length, href: '/admins/specs' },
               ...SPEC_TYPES.map((t) => ({ value: t.value, label: t.label, count: specs.filter((s) => s.type === t.value).length, href: `/admins/specs?type=${t.value}` })),
             ]}
           />
-          <Table>
+          <Table tour="specs-table">
             <THead>
               <Th>ویژگی</Th>
               <Th>نوع مقدار</Th>
@@ -85,7 +93,7 @@ export default async function SpecsPage({ searchParams }: { searchParams: Promis
                   </td>
                 </tr>
               )}
-              {rows.map((s) => {
+              {rows.map((s, i) => {
                 const categoryIds = s.categories.map((c) => Number(c.categoryId));
                 const value: SpecFormValue = {
                   id: Number(s.id),
@@ -107,7 +115,7 @@ export default async function SpecsPage({ searchParams }: { searchParams: Promis
                       <p className="font-medium text-ink-900">{s.title}</p>
                       {s.description && <p className="mt-0.5 line-clamp-2 text-[0.6875rem] leading-5 text-ink-400">{s.description}</p>}
                     </Td>
-                    <Td>
+                    <Td tour={i === 0 ? 'spec-row-type' : undefined}>
                       <Badge tone={TYPE_TONE[s.type]}>{SPEC_TYPE_LABEL[s.type]}</Badge>
                       {s.type === 'number' && s.unit && <p className="mt-1 text-[0.625rem] text-ink-400">واحد: {s.unit}</p>}
                       {s.type === 'select' && <p className="mt-1 text-[0.625rem] text-ink-400">{s.isMultiple ? 'چندانتخابی' : 'تک‌انتخابی'}</p>}
@@ -126,7 +134,7 @@ export default async function SpecsPage({ searchParams }: { searchParams: Promis
                         <span className="text-ink-300">—</span>
                       )}
                     </Td>
-                    <Td className="max-w-[240px]">
+                    <Td tour={i === 0 ? 'spec-row-categories' : undefined} className="max-w-[240px]">
                       {categoryIds.length ? (
                         <div className="flex flex-wrap gap-1">
                           {categoryIds.slice(0, 4).map((id) => (
@@ -140,14 +148,14 @@ export default async function SpecsPage({ searchParams }: { searchParams: Promis
                         <span className="text-[0.6875rem] text-blush-500">به دسته‌ای وصل نیست</span>
                       )}
                     </Td>
-                    <Td>
+                    <Td tour={i === 0 ? 'spec-row-settings' : undefined}>
                       <div className="flex flex-wrap gap-1">
                         {s.isRequired && <Badge tone="bg-blush-100 text-blush-500">اجباری</Badge>}
                         {s.isFilterable && <Badge tone="bg-sage-100 text-sage-700">فیلتر</Badge>}
                         {!s.isRequired && !s.isFilterable && <span className="text-ink-300">—</span>}
                       </div>
                     </Td>
-                    <Td className="text-center tabular-nums">{s._count.values ? fa(s._count.values) : <span className="text-ink-300">۰</span>}</Td>
+                    <Td tour={i === 0 ? 'spec-row-products' : undefined} className="text-center tabular-nums">{s._count.values ? fa(s._count.values) : <span className="text-ink-300">۰</span>}</Td>
                     <Td className="text-end">
                       <div className="flex justify-end gap-1">
                         <SpecModalButton value={value} categories={catOptions} save={saveSpec} />

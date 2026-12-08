@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Trash2 } from 'lucide-react';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { AdminPageHeader } from '@/components/admin/ui';
 import { ConfirmAction } from '@/components/admin/form';
 import { Badge, Table, Td, Th, THead, Tr } from '@/components/admin/table';
@@ -22,14 +23,16 @@ export default async function AdminsPage() {
       <AdminPageHeader
         title="مدیران سیستم"
         description="ورود به پنل با شمارهٔ موبایل و رمز عبور انجام می‌شود"
+        tour="page-header"
         action={
           <div className="flex flex-wrap items-center gap-2">
+            <TourButton tour="admins" />
             <MyPasswordButton action={changeMyPasswordAction} signOutOthers={signOutOthersAction} />
-            <AdminModalButton save={saveAdminAction} />
+            <AdminModalButton tour="new-admin" save={saveAdminAction} />
           </div>
         }
       />
-      <Table>
+      <Table tour="admins-table">
         <THead>
           <Th>نام</Th>
           <Th>موبایل</Th>
@@ -39,7 +42,7 @@ export default async function AdminsPage() {
           <Th className="text-end">عملیات</Th>
         </THead>
         <tbody>
-          {admins.map((a) => {
+          {admins.map((a, i) => {
             const isMe = a.id === me.id;
             return (
               <Tr key={String(a.id)}>
@@ -55,7 +58,7 @@ export default async function AdminsPage() {
                     {a.phone}
                   </span>
                 </Td>
-                <Td>
+                <Td tour={i === 0 ? 'admin-row-status' : undefined}>
                   {a.isActive ? (
                     <Badge dot tone="bg-sage-100 text-sage-700">
                       فعال
@@ -64,7 +67,7 @@ export default async function AdminsPage() {
                     <Badge dot>غیرفعال</Badge>
                   )}
                 </Td>
-                <Td className="text-[0.75rem] text-ink-500">
+                <Td tour={i === 0 ? 'admin-row-login' : undefined} className="text-[0.75rem] text-ink-500">
                   {fDateTime(a.lastLoginAt)}
                   {a.lastLoginIp && (
                     <p className="font-mono text-[0.625rem] text-ink-300" dir="ltr">
@@ -73,7 +76,7 @@ export default async function AdminsPage() {
                   )}
                 </Td>
                 <Td className="text-[0.75rem] text-ink-500">{fDate(a.createdAt)}</Td>
-                <Td className="text-end">
+                <Td tour={i === 0 ? 'admin-row-actions' : undefined} className="text-end">
                   <div className="flex justify-end gap-1">
                     <AdminModalButton save={saveAdminAction} value={{ id: Number(a.id), name: a.name, phone: a.phone, isActive: a.isActive, isMe }} />
                     {!isMe && (

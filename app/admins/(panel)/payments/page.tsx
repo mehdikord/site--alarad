@@ -9,6 +9,7 @@ import { GATEWAY_LABEL, TRANSACTION_STATUS, type TransactionStatusKey } from '@/
 import { toman } from '@/lib/format';
 import { fDateTime, one, type SP } from '@/lib/admin/sales/shared';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 
 export const metadata: Metadata = { title: 'تراکنش‌های پرداخت' };
 
@@ -46,23 +47,24 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <AdminPageHeader title="تراکنش‌های پرداخت" description="همهٔ تلاش‌های پرداخت آنلاین و نتیجهٔ تأیید درگاه" />
+      <AdminPageHeader title="تراکنش‌های پرداخت" description="همهٔ تلاش‌های پرداخت آنلاین و نتیجهٔ تأیید درگاه" tour="page-header" action={<TourButton tour="payments" />} />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <KpiCard label="جمع پرداخت‌های موفق" value={toman(paidAgg._sum.amount ?? 0)} hint={`${fa(paidAgg._count._all)} تراکنش`} />
-        <KpiCard label="کل تراکنش‌ها" value={fa(all)} />
-        <KpiCard label="نرخ موفقیت" value={all ? `${fa(Math.round(((counts.paid ?? 0) / all) * 100))}٪` : '—'} />
+        <KpiCard tour="kpi-paid" label="جمع پرداخت‌های موفق" value={toman(paidAgg._sum.amount ?? 0)} hint={`${fa(paidAgg._count._all)} تراکنش`} />
+        <KpiCard tour="kpi-total" label="کل تراکنش‌ها" value={fa(all)} />
+        <KpiCard tour="kpi-rate" label="نرخ موفقیت" value={all ? `${fa(Math.round(((counts.paid ?? 0) / all) * 100))}٪` : '—'} />
       </div>
       <FilterTabs
+        tour="status-tabs"
         active={STATUSES.includes(status as TransactionStatusKey) ? status : 'all'}
         items={[
           { value: 'all', label: 'همه', href: href(''), count: all },
           ...STATUSES.map((s) => ({ value: s, label: TRANSACTION_STATUS[s].label, href: href(s), count: counts[s] ?? 0 })),
         ]}
       />
-      <form action="/admins/payments" method="get" className="mb-4 flex flex-wrap gap-2">
+      <form action="/admins/payments" method="get" data-tour="payment-filters" className="mb-4 flex flex-wrap gap-2">
         {status && <input type="hidden" name="status" value={status} />}
-        <input name="q" defaultValue={q} placeholder="کد سفارش، Authority یا کد پیگیری…" className={`${adminInput} min-w-0 flex-1 sm:max-w-sm`} />
-        <select name="gateway" defaultValue={gateway} className={`${adminInput} w-44`}>
+        <input name="q" defaultValue={q} placeholder="کد سفارش، Authority یا کد پیگیری…" data-tour="payment-search" className={`${adminInput} min-w-0 flex-1 sm:max-w-sm`} />
+        <select name="gateway" defaultValue={gateway} data-tour="payment-gateway" className={`${adminInput} w-44`}>
           <option value="">همهٔ درگاه‌ها</option>
           {gateways.map((g) => (
             <option key={g.gateway} value={g.gateway}>{GATEWAY_LABEL[g.gateway] ?? g.gateway}</option>
@@ -71,7 +73,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         <button className="h-10 rounded-lg bg-ink-900 px-4 text-[0.8125rem] text-cream-50 hover:bg-ink-800">فیلتر</button>
       </form>
 
-      <Table>
+      <Table tour="payments-table">
         <THead>
           <Th>#</Th>
           <Th>سفارش</Th>
@@ -84,7 +86,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         </THead>
         <tbody>
           {rows.length === 0 && <EmptyRow colSpan={8}>تراکنشی پیدا نشد.</EmptyRow>}
-          {rows.map((p) => (
+          {rows.map((p, i) => (
             <Tr key={String(p.id)}>
               <Td className="text-ink-400">{fa(Number(p.id))}</Td>
               <Td>
@@ -95,15 +97,15 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               </Td>
               <Td>{GATEWAY_LABEL[p.gateway] ?? p.gateway}</Td>
               <Td className="whitespace-nowrap font-medium text-ink-900">{toman(p.amount)}</Td>
-              <Td>
+              <Td tour={i === 0 ? 'payment-status' : undefined}>
                 <Badge tone={TRANSACTION_STATUS[p.status].tone}>{TRANSACTION_STATUS[p.status].label}</Badge>
                 {p.failureReason && <p className="mt-0.5 max-w-[12rem] text-[0.625rem] text-blush-500">{p.failureReason}</p>}
               </Td>
-              <Td>
+              <Td tour={i === 0 ? 'payment-refs' : undefined}>
                 <p className="max-w-[11rem] truncate font-mono text-[0.6875rem] text-ink-500" dir="ltr" title={p.authority ?? ''}>{p.authority ?? '—'}</p>
                 <p className="font-mono text-[0.6875rem] text-ink-900" dir="ltr">{p.refId ?? ''}</p>
               </Td>
-              <Td className="font-mono text-[0.6875rem]" ><span dir="ltr">{p.cardPan ?? '—'}</span></Td>
+              <Td tour={i === 0 ? 'payment-card' : undefined} className="font-mono text-[0.6875rem]"><span dir="ltr">{p.cardPan ?? '—'}</span></Td>
               <Td className="whitespace-nowrap text-[0.6875rem] text-ink-500">
                 {fDateTime(p.createdAt)}
                 {p.paidAt && <p className="text-sage-700">پرداخت: {fDateTime(p.paidAt)}</p>}
@@ -112,7 +114,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           ))}
         </tbody>
       </Table>
-      <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/payments" params={{ status, gateway, q }} />
+      <div data-tour="pagination">
+        <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/payments" params={{ status, gateway, q }} />
+      </div>
     </>
   );
 }

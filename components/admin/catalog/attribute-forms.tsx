@@ -24,7 +24,7 @@ export interface ColorValue {
   sortOrder: number;
 }
 
-export function ColorModalButton({ value, save }: { value?: ColorValue; save: Action }) {
+export function ColorModalButton({ value, save, tour }: { value?: ColorValue; save: Action; tour?: string }) {
   const [hex, setHex] = React.useState(value?.hex ?? '#E3D5C3');
   const [swatch, setSwatch] = React.useState(value?.swatch ?? '');
   const valid = /^#[0-9a-fA-F]{6}$/.test(hex);
@@ -32,13 +32,14 @@ export function ColorModalButton({ value, save }: { value?: ColorValue; save: Ac
     <ModalFormButton
       {...trigger(value ? 'edit' : 'create', 'رنگ جدید')}
       action={save}
+      tour={tour}
       title={value ? `ویرایش رنگ «${value.name}»` : 'رنگ جدید'}
       description="کلید لاتین در نشانی فیلترهای فروشگاه استفاده می‌شود (مثلاً ?color=cream)."
       submitLabel={value ? 'ذخیره' : 'افزودن رنگ'}
       modalSize="md"
     >
       {value && <input type="hidden" name="id" value={value.id} />}
-      <div className="mb-5 flex items-center gap-4 rounded-2xl bg-cream-100 p-4">
+      <div data-tour="color-preview" className="mb-5 flex items-center gap-4 rounded-2xl bg-cream-100 p-4">
         <span
           className="size-14 shrink-0 rounded-full border-2 border-white shadow-[0_2px_8px_rgba(58,50,44,.18)]"
           style={{ backgroundColor: valid ? hex : undefined, backgroundImage: swatch.includes('gradient(') ? swatch : undefined }}
@@ -47,9 +48,9 @@ export function ColorModalButton({ value, save }: { value?: ColorValue; save: Ac
         <p className="text-[0.75rem] leading-6 text-ink-500">پیش‌نمایش نمونه‌رنگ همان‌طور که روی کارت محصول نمایش داده می‌شود.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <TextField name="name" label="نام رنگ" defaultValue={value?.name} placeholder="کرم" required maxLength={100} data-autofocus />
-        <TextField name="key" label="کلید لاتین" defaultValue={value?.key} placeholder="cream" ltr required maxLength={50} />
-        <div>
+        <TextField tour="color-name" name="name" label="نام رنگ" defaultValue={value?.name} placeholder="کرم" required maxLength={100} data-autofocus />
+        <TextField tour="color-key" name="key" label="کلید لاتین" defaultValue={value?.key} placeholder="cream" ltr required maxLength={50} />
+        <div data-tour="color-hex">
           <label className="mb-1.5 block text-[0.75rem] font-medium text-ink-700">کد رنگ</label>
           <div className="flex gap-2">
             <input
@@ -62,8 +63,9 @@ export function ColorModalButton({ value, save }: { value?: ColorValue; save: Ac
             <HexInput value={hex} onChange={setHex} />
           </div>
         </div>
-        <TextField name="sortOrder" type="number" min={0} max={100000} label="ترتیب" defaultValue={value?.sortOrder ?? 0} ltr />
+        <TextField tour="color-sort" name="sortOrder" type="number" min={0} max={100000} label="ترتیب" defaultValue={value?.sortOrder ?? 0} ltr />
         <TextField
+          tour="color-swatch"
           name="swatch"
           label="گرادیان (اختیاری)"
           value={swatch}
@@ -103,12 +105,13 @@ export interface SizeValue {
   sortOrder: number;
 }
 
-export function SizeModalButton({ value, save, groups, defaultGroup }: { value?: SizeValue; save: Action; groups: string[]; defaultGroup?: string }) {
+export function SizeModalButton({ value, save, groups, defaultGroup, tour }: { value?: SizeValue; save: Action; groups: string[]; defaultGroup?: string; tour?: string }) {
   const listId = React.useId();
   return (
     <ModalFormButton
       {...trigger(value ? 'edit' : 'create', 'سایز جدید')}
       action={save}
+      tour={tour}
       title={value ? `ویرایش سایز «${value.label}»` : 'سایز جدید'}
       description="هر محصول از یک گروه سایز استفاده می‌کند؛ سایزها در هر گروه با «ترتیب» مرتب می‌شوند."
       submitLabel={value ? 'ذخیره' : 'افزودن سایز'}
@@ -117,6 +120,7 @@ export function SizeModalButton({ value, save, groups, defaultGroup }: { value?:
       {value && <input type="hidden" name="id" value={value.id} />}
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
+          tour="size-group"
           name="sizeGroup"
           label="گروه سایز"
           defaultValue={value?.sizeGroup ?? defaultGroup}
@@ -132,10 +136,10 @@ export function SizeModalButton({ value, save, groups, defaultGroup }: { value?:
             <option key={g} value={g} />
           ))}
         </datalist>
-        <TextField name="key" label="کلید لاتین" defaultValue={value?.key} placeholder="m" ltr required maxLength={50} data-autofocus />
-        <TextField name="label" label="برچسب نمایشی" defaultValue={value?.label} placeholder="M" required maxLength={50} />
-        <TextField name="sortOrder" type="number" min={0} max={100000} label="ترتیب" defaultValue={value?.sortOrder ?? 0} ltr />
-        <TextField name="note" label="راهنمای سایز" defaultValue={value?.note} placeholder="قد ۱۶۰ تا ۱۷۰ سانتی‌متر" maxLength={255} className="sm:col-span-2" />
+        <TextField tour="size-key" name="key" label="کلید لاتین" defaultValue={value?.key} placeholder="m" ltr required maxLength={50} data-autofocus />
+        <TextField tour="size-label" name="label" label="برچسب نمایشی" defaultValue={value?.label} placeholder="M" required maxLength={50} />
+        <TextField tour="size-sort" name="sortOrder" type="number" min={0} max={100000} label="ترتیب" defaultValue={value?.sortOrder ?? 0} ltr />
+        <TextField tour="size-note" name="note" label="راهنمای سایز" defaultValue={value?.note} placeholder="قد ۱۶۰ تا ۱۷۰ سانتی‌متر" maxLength={255} className="sm:col-span-2" />
       </div>
     </ModalFormButton>
   );
@@ -148,11 +152,12 @@ export interface TagValue {
   slug: string;
 }
 
-export function TagModalButton({ value, save }: { value?: TagValue; save: Action }) {
+export function TagModalButton({ value, save, tour }: { value?: TagValue; save: Action; tour?: string }) {
   return (
     <ModalFormButton
       {...trigger(value ? 'edit' : 'create', 'برچسب جدید')}
       action={save}
+      tour={tour}
       title={value ? `ویرایش برچسب «${value.name}»` : 'برچسب جدید'}
       description="برچسب‌ها برای فیلترهای ویژهٔ فروشگاه (تازه‌ها، پرفروش‌ها، هدیه…) استفاده می‌شوند."
       submitLabel={value ? 'ذخیره' : 'افزودن برچسب'}
@@ -160,8 +165,8 @@ export function TagModalButton({ value, save }: { value?: TagValue; save: Action
     >
       {value && <input type="hidden" name="id" value={value.id} />}
       <div className="grid gap-3">
-        <TextField name="name" label="نام برچسب" defaultValue={value?.name} placeholder="هدیه" required maxLength={100} data-autofocus />
-        <TextField name="slug" label="نامک" defaultValue={value?.slug} placeholder="gift" ltr maxLength={120} hint="خالی = از روی نام ساخته می‌شود." />
+        <TextField tour="tag-name" name="name" label="نام برچسب" defaultValue={value?.name} placeholder="هدیه" required maxLength={100} data-autofocus />
+        <TextField tour="tag-slug" name="slug" label="نامک" defaultValue={value?.slug} placeholder="gift" ltr maxLength={120} hint="خالی = از روی نام ساخته می‌شود." />
       </div>
     </ModalFormButton>
   );

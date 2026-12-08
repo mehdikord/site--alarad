@@ -92,7 +92,7 @@ export function ContentForm({ action, values, initialTab = 'about' }: { action: 
       ))}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="بخش‌های محتوا" className="no-scrollbar -mx-1 flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-line-soft bg-white p-1">
+        <div role="tablist" aria-label="بخش‌های محتوا" data-tour="content-tabs" className="no-scrollbar -mx-1 flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-line-soft bg-white p-1">
           {TABS.map((t) => {
             const active = t.id === tab;
             return (
@@ -103,6 +103,7 @@ export function ContentForm({ action, values, initialTab = 'about' }: { action: 
                 id={`tab-${t.id}`}
                 aria-selected={active}
                 aria-controls={`panel-${t.id}`}
+                data-tour={`content-tab-${t.id}`}
                 onClick={() => choose(t.id)}
                 className={cn(
                   'relative flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-[0.75rem] font-medium transition-colors',
@@ -117,7 +118,7 @@ export function ContentForm({ action, values, initialTab = 'about' }: { action: 
             );
           })}
         </div>
-        <a href={current.page} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[0.6875rem] text-sage-700 hover:underline">
+        <a href={current.page} target="_blank" rel="noreferrer" data-tour="content-view-page" className="inline-flex items-center gap-1 text-[0.6875rem] text-sage-700 hover:underline">
           مشاهدهٔ صفحه در سایت
           <ExternalLink className="size-3" />
         </a>
@@ -125,8 +126,8 @@ export function ContentForm({ action, values, initialTab = 'about' }: { action: 
 
       {TABS.map((t) => (
         <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={t.id !== tab} className="space-y-4">
-          {SECTIONS[t.id].map((s) => (
-            <Panel key={s.title} title={s.title} description={s.description}>
+          {SECTIONS[t.id].map((s, si) => (
+            <Panel key={s.title} tour={`content-${t.id}-${si}`} title={s.title} description={s.description}>
               <div className="grid gap-4 sm:grid-cols-2">
                 {s.keys.map((k) => {
                   const f = FIELD[k];
@@ -162,7 +163,7 @@ export function ContentForm({ action, values, initialTab = 'about' }: { action: 
         </div>
       ))}
 
-      <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-between gap-3 border-t border-line-soft bg-cream-100/95 px-1 py-3 backdrop-blur">
+      <div data-tour="content-save" className="sticky bottom-0 z-10 -mx-1 flex items-center justify-between gap-3 border-t border-line-soft bg-cream-100/95 px-1 py-3 backdrop-blur">
         <p className="text-[0.6875rem] text-ink-400">همهٔ بخش‌ها با هم ذخیره می‌شوند.</p>
         <SubmitButton>ذخیرهٔ محتوا</SubmitButton>
       </div>

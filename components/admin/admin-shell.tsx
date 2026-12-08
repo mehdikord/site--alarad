@@ -118,7 +118,7 @@ function Sidebar({
   return (
     <>
       <div className={cn('flex items-center gap-3 px-4 pb-4 pt-5', collapsed && 'justify-center px-0')}>
-        <Link href="/admins" className="flex items-center gap-3" aria-label="داشبورد">
+        <Link href="/admins" data-tour="brand" className="flex items-center gap-3" aria-label="داشبورد">
           <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-cream-100 text-[1rem] font-bold text-ink-900">
             <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#dbe2d5,transparent_60%)]" />
             <span className="relative">ا</span>
@@ -134,7 +134,7 @@ function Sidebar({
 
       <nav className="admin-scroll flex-1 overflow-y-auto px-3 pb-4" aria-label="منوی پنل">
         {NAV.map((group, gi) => (
-          <div key={gi} className={cn(gi > 0 && 'mt-5')}>
+          <div key={gi} data-tour={group.tour} className={cn(gi > 0 && 'mt-5')}>
             {group.title &&
               (collapsed ? (
                 <div className="mx-auto mb-2 h-px w-6 bg-white/10" />
@@ -177,7 +177,7 @@ function Sidebar({
 
       <div className={cn('border-t border-white/[0.07] p-3', collapsed && 'px-2')}>
         {!collapsed && (
-          <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-white/[0.04] px-2.5 py-2">
+          <div data-tour="admin-card" className="mb-2 flex items-center gap-2.5 rounded-xl bg-white/[0.04] px-2.5 py-2">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sage-600 text-[0.8125rem] font-semibold text-white">{admin.name.slice(0, 1)}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[0.75rem] font-medium text-cream-50">{admin.name}</p>
@@ -191,6 +191,7 @@ function Sidebar({
           <form action={logout} className={cn(!collapsed && 'flex-1')}>
             <button
               title="خروج"
+              data-tour="logout"
               className={cn(
                 'flex items-center justify-center gap-2 rounded-xl text-[0.75rem] text-cream-200/60 transition-colors hover:bg-blush-500/15 hover:text-blush-200',
                 collapsed ? 'size-10' : 'h-9 w-full',
@@ -204,6 +205,7 @@ function Sidebar({
             <button
               type="button"
               onClick={onToggle}
+              data-tour="sidebar-toggle"
               title={collapsed ? 'باز کردن منو' : 'جمع کردن منو'}
               aria-label={collapsed ? 'باز کردن منو' : 'جمع کردن منو'}
               className="flex size-9 shrink-0 items-center justify-center rounded-xl text-cream-200/50 transition-colors hover:bg-white/[0.06] hover:text-cream-50"
@@ -235,11 +237,11 @@ function Topbar({ pathname, onMenu, onSearch, admin }: { pathname: string; onMen
   return (
     <header className="sticky top-0 z-30 border-b border-line-soft/80 bg-[#F6F2EE]/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-[1320px] items-center gap-3 px-4 sm:px-6 lg:px-8">
-        <button onClick={onMenu} aria-label="منو" className="flex size-10 items-center justify-center rounded-xl text-ink-700 hover:bg-white lg:hidden">
+        <button onClick={onMenu} aria-label="منو" data-tour="menu-toggle" className="flex size-10 items-center justify-center rounded-xl text-ink-700 hover:bg-white lg:hidden">
           <Menu className="size-5" strokeWidth={1.8} />
         </button>
 
-        <nav aria-label="مسیر صفحه" className="hidden min-w-0 flex-1 md:block">
+        <nav aria-label="مسیر صفحه" data-tour="breadcrumb" className="hidden min-w-0 flex-1 md:block">
           <ol className="flex items-center gap-1 text-[0.75rem]">
             {crumbs.map((c, i) => (
               <li key={c.href} className="flex min-w-0 items-center gap-1">
@@ -260,6 +262,7 @@ function Topbar({ pathname, onMenu, onSearch, admin }: { pathname: string; onMen
         <button
           type="button"
           onClick={onSearch}
+          data-tour="search"
           className="group hidden h-10 w-64 items-center gap-2 rounded-xl border border-line bg-white/80 px-3 text-[0.75rem] text-ink-300 transition-colors hover:border-ink-200 hover:text-ink-500 sm:flex"
         >
           <Search className="size-4" strokeWidth={1.8} />
@@ -268,13 +271,14 @@ function Topbar({ pathname, onMenu, onSearch, admin }: { pathname: string; onMen
             Ctrl K
           </kbd>
         </button>
-        <button type="button" onClick={onSearch} aria-label="جست‌وجو" className="flex size-10 items-center justify-center rounded-xl text-ink-600 hover:bg-white sm:hidden">
+        <button type="button" onClick={onSearch} aria-label="جست‌وجو" data-tour="search" className="flex size-10 items-center justify-center rounded-xl text-ink-600 hover:bg-white sm:hidden">
           <Search className="size-[18px]" strokeWidth={1.8} />
         </button>
 
         <Link
           href="/"
           target="_blank"
+          data-tour="view-store"
           className="hidden h-10 items-center gap-1.5 rounded-xl px-3 text-[0.75rem] text-ink-500 transition-colors hover:bg-white hover:text-ink-900 sm:flex"
         >
           <ExternalLink className="size-3.5" strokeWidth={1.8} />
@@ -282,6 +286,7 @@ function Topbar({ pathname, onMenu, onSearch, admin }: { pathname: string; onMen
         </Link>
         <Link
           href="/admins/admins#password"
+          data-tour="change-password"
           title={`${admin.name} — تغییر رمز عبور`}
           className="flex size-10 items-center justify-center rounded-xl text-ink-500 transition-colors hover:bg-white hover:text-ink-900"
         >

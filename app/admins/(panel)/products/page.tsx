@@ -11,6 +11,7 @@ import { AdminPageHeader, StockPill } from '@/components/admin/ui';
 import { Badge, EmptyRow, FilterTabs, Pagination, SearchBar, Table, Td, Th, THead, Tr, fa, paging } from '@/components/admin/table';
 import { adminBtn } from '@/components/admin/styles';
 import { mediaUrl } from '@/lib/media/types';
+import { TourButton } from '@/components/admin/tour/tour-button';
 
 export const metadata: Metadata = { title: 'محصولات' };
 
@@ -62,22 +63,27 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       <AdminPageHeader
         title="محصولات"
         description="مدیریت کاتالوگ، قیمت، تنوع‌ها (رنگ × سایز) و تصاویر"
+        tour="page-header"
         action={
-          <Link href="/admins/products/new" className={adminBtn('primary')}>
-            <Plus className="size-4" />
-            محصول جدید
-          </Link>
+          <>
+            <TourButton tour="products" />
+            <Link href="/admins/products/new" data-tour="new-product" className={adminBtn('primary')}>
+              <Plus className="size-4" />
+              محصول جدید
+            </Link>
+          </>
         }
       />
       <FilterTabs
+        tour="status-tabs"
         active={status ?? 'all'}
         items={[
           { value: 'all', label: 'همه', count: countOf(), href: tabHref() },
           ...(['active', 'draft', 'archived'] as const).map((s) => ({ value: s, label: STATUS_LABEL[s].label, count: countOf(s), href: tabHref(s) })),
         ]}
       />
-      <SearchBar action="/admins/products" defaultValue={q} placeholder="نام، نامک یا SKU…" hidden={{ status }}>
-        <select name="category" defaultValue={categoryId ?? ''} className="h-10 rounded-lg border border-line bg-white px-3 text-[0.8125rem] outline-none focus:border-sage-400">
+      <SearchBar tour="product-search" action="/admins/products" defaultValue={q} placeholder="نام، نامک یا SKU…" hidden={{ status }}>
+        <select name="category" defaultValue={categoryId ?? ''} data-tour="product-category-filter" className="h-10 rounded-lg border border-line bg-white px-3 text-[0.8125rem] outline-none focus:border-sage-400">
           <option value="">همهٔ دسته‌ها</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
@@ -89,7 +95,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </select>
       </SearchBar>
 
-      <Table>
+      <Table tour="products-table">
         <THead>
           <Th>محصول</Th>
           <Th>دسته</Th>
@@ -101,14 +107,14 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </THead>
         <tbody>
           {rows.length === 0 && <EmptyRow colSpan={7}>محصولی با این شرایط پیدا نشد.</EmptyRow>}
-          {rows.map((p) => {
+          {rows.map((p, i) => {
             const active = p.variants.filter((v) => v.isActive);
             const stock = active.reduce((s, v) => s + v.stock, 0);
             const low = active.filter((v) => v.stock <= settings.lowStockThreshold).length;
             const img = p.images[0] ? mediaUrl(p.images[0].media.path) : undefined;
             return (
               <Tr key={p.id}>
-                <Td>
+                <Td tour={i === 0 ? 'product-cell' : undefined}>
                   <div className="flex items-center gap-2.5">
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -125,20 +131,20 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   </div>
                 </Td>
                 <Td className="text-[0.75rem] text-ink-500">{pathLabel(options, Number(p.categoryId))}</Td>
-                <Td>
+                <Td tour={i === 0 ? 'product-price' : undefined}>
                   <span className="text-ink-900">{fa(p.price)}</span>
                   {p.compareAtPrice && p.compareAtPrice > p.price && <span className="block text-[0.625rem] text-ink-300 line-through">{fa(p.compareAtPrice)}</span>}
                 </Td>
-                <Td>
+                <Td tour={i === 0 ? 'product-stock' : undefined}>
                   <StockPill stock={stock} />
                   {low > 0 && <span className="block pt-0.5 text-[0.625rem] text-blush-500">{fa(low)} تنوع کم‌موجود</span>}
                 </Td>
                 <Td className="text-center">{fa(active.length)}</Td>
-                <Td>
+                <Td tour={i === 0 ? 'product-state' : undefined}>
                   <Badge tone={STATUS_LABEL[p.status].tone}>{STATUS_LABEL[p.status].label}</Badge>
                   {p.isFeatured && <Badge tone="bg-blush-100 text-blush-500" className="ms-1">ویژه</Badge>}
                 </Td>
-                <Td className="text-end">
+                <Td tour={i === 0 ? 'product-actions' : undefined} className="text-end">
                   <div className="flex justify-end gap-1">
                     {p.status === 'active' && (
                       <Link href={`/product/${p.slug}`} target="_blank" className={adminBtn('ghost', 'sm')} aria-label="مشاهده در فروشگاه">
@@ -156,7 +162,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           })}
         </tbody>
       </Table>
-      <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/products" params={params} />
+      <div data-tour="pagination">
+        <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/products" params={params} />
+      </div>
     </>
   );
 }

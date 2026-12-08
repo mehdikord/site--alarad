@@ -49,11 +49,12 @@ const EMPTY: SpecFormValue = {
 const TYPE_ICON: Record<SpecTypeKey, React.ElementType> = { text: Type, number: Hash, select: ListChecks, checkbox: SquareCheck };
 
 /** create / edit dialog for a product specification */
-export function SpecModalButton({ value, categories, save }: { value?: SpecFormValue; categories: SpecCategoryOption[]; save: Action }) {
+export function SpecModalButton({ value, categories, save, tour }: { value?: SpecFormValue; categories: SpecCategoryOption[]; save: Action; tour?: string }) {
   const v = value ?? EMPTY;
   return (
     <ModalFormButton
       action={save}
+      tour={tour}
       {...(value
         ? { label: 'ویرایش', icon: <Pencil className="size-3.5" />, variant: 'outline' as const, size: 'xs' as const }
         : { label: 'ویژگی جدید', icon: <Plus className="size-4" />, variant: 'primary' as const })}
@@ -78,9 +79,10 @@ function SpecFields({ v, categories }: { v: SpecFormValue; categories: SpecCateg
       <div className="grid gap-6 md:grid-cols-[1fr_250px]">
         <div className="min-w-0 space-y-6">
           <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
-            <TextField name="title" label="عنوان ویژگی" defaultValue={v.title} required maxLength={255} placeholder="مثلاً جنس، ضخامت، فصل مناسب" data-autofocus />
-            <TextField name="sortOrder" type="number" min={0} max={100000} label="ترتیب" defaultValue={v.sortOrder} ltr />
+            <TextField tour="spec-title" name="title" label="عنوان ویژگی" defaultValue={v.title} required maxLength={255} placeholder="مثلاً جنس، ضخامت، فصل مناسب" data-autofocus />
+            <TextField tour="spec-sort" name="sortOrder" type="number" min={0} max={100000} label="ترتیب" defaultValue={v.sortOrder} ltr />
             <TextArea
+              tour="spec-description"
               name="description"
               label="توضیحات"
               defaultValue={v.description}
@@ -91,7 +93,7 @@ function SpecFields({ v, categories }: { v: SpecFormValue; categories: SpecCateg
             />
           </div>
 
-          <FormSection title="نوع مقدار" description={typeLocked ? `این ویژگی برای ${faNum.format(v.valueCount)} محصول مقدار دارد؛ نوع آن قابل تغییر نیست.` : 'مقداری که هر محصول برای این ویژگی می‌گیرد.'}>
+          <FormSection tour="spec-type" title="نوع مقدار" description={typeLocked ? `این ویژگی برای ${faNum.format(v.valueCount)} محصول مقدار دارد؛ نوع آن قابل تغییر نیست.` : 'مقداری که هر محصول برای این ویژگی می‌گیرد.'}>
             <div role="radiogroup" aria-label="نوع مقدار" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {SPEC_TYPES.map((t) => {
                 const Icon = TYPE_ICON[t.value];
@@ -147,7 +149,7 @@ function SpecFields({ v, categories }: { v: SpecFormValue; categories: SpecCateg
         </div>
 
         <div className="space-y-5">
-          <FormSection title="تنظیمات">
+          <FormSection tour="spec-settings" title="تنظیمات">
             <Toggle name="isRequired" label="اجباری" hint="محصول بدون مقدار این ویژگی ذخیره نمی‌شود." defaultChecked={v.isRequired} />
             {(type === 'select' || type === 'checkbox') && (
               <Toggle name="isFilterable" label="فیلتر فروشگاه" hint="در فیلترهای صفحهٔ فروشگاه و دسته‌ها نمایش داده می‌شود." defaultChecked={v.isFilterable} />
@@ -305,6 +307,7 @@ function CategoryChecklist({ categories, initial }: { categories: SpecCategoryOp
 
   return (
     <FieldShell
+      tour="spec-categories"
       label="دسته‌بندی‌ها"
       error={error}
       hint="محصولات این دسته‌ها (و زیردسته‌هایشان) این ویژگی را در فرم خود خواهند داشت. بعداً از صفحهٔ دسته‌بندی‌ها هم قابل تغییر است."

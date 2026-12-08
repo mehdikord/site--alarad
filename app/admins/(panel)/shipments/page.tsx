@@ -10,6 +10,7 @@ import { ORDER_STATUS, SHIPMENT_STATUS, type ShipmentStatusKey } from '@/lib/ord
 import { fDateTime, one, type SP } from '@/lib/admin/sales/shared';
 import { saveShipmentAction } from '../orders/actions';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 
 export const metadata: Metadata = { title: 'ارسال مرسوله‌ها' };
 
@@ -47,24 +48,29 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
       <AdminPageHeader
         title="ارسال مرسوله‌ها"
         description="کدهای رهگیری و وضعیت ارسال همهٔ سفارش‌ها"
+        tour="page-header"
         action={
-          awaiting > 0 ? (
-            <Link href="/admins/orders?status=processing" className="inline-flex h-10 items-center rounded-lg border border-blush-300 bg-blush-100 px-4 text-[0.75rem] text-blush-500">
-              {new Intl.NumberFormat('fa-IR').format(awaiting)} سفارش آماده بدون مرسوله
-            </Link>
-          ) : undefined
+          <>
+            <TourButton tour="shipments" />
+            {awaiting > 0 && (
+              <Link href="/admins/orders?status=processing" data-tour="awaiting-shipment" className="inline-flex h-10 items-center rounded-lg border border-blush-300 bg-blush-100 px-4 text-[0.75rem] text-blush-500">
+                {new Intl.NumberFormat('fa-IR').format(awaiting)} سفارش آماده بدون مرسوله
+              </Link>
+            )}
+          </>
         }
       />
       <FilterTabs
+        tour="status-tabs"
         active={STATUSES.includes(status as ShipmentStatusKey) ? status : 'all'}
         items={[
           { value: 'all', label: 'همه', href: href(''), count: groups.reduce((s, g) => s + g._count._all, 0) },
           ...STATUSES.map((s) => ({ value: s, label: SHIPMENT_STATUS[s].label, href: href(s), count: counts[s] ?? 0 })),
         ]}
       />
-      <SearchBar action="/admins/shipments" defaultValue={q} placeholder="کد رهگیری، کد سفارش یا نام گیرنده…" hidden={{ status }} />
+      <SearchBar tour="shipment-search" action="/admins/shipments" defaultValue={q} placeholder="کد رهگیری، کد سفارش یا نام گیرنده…" hidden={{ status }} />
 
-      <Table>
+      <Table tour="shipments-table">
         <THead>
           <Th>سفارش</Th>
           <Th>گیرنده</Th>
@@ -75,9 +81,9 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
         </THead>
         <tbody>
           {rows.length === 0 && <EmptyRow colSpan={6}>مرسوله‌ای پیدا نشد.</EmptyRow>}
-          {rows.map((s) => (
+          {rows.map((s, i) => (
             <Tr key={String(s.id)}>
-              <Td>
+              <Td tour={i === 0 ? 'shipment-order' : undefined}>
                 <Link href={`/admins/orders/${s.order.id}`} className="font-mono text-[0.75rem] font-medium text-ink-900 hover:text-sage-700" dir="ltr">
                   {s.order.code}
                 </Link>
@@ -89,7 +95,7 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
                 <p className="text-ink-900">{s.order.receiverName}</p>
                 <p className="text-[0.6875rem] text-ink-400">{s.order.city.name} · <span dir="ltr">{s.order.receiverPhone}</span></p>
               </Td>
-              <Td>
+              <Td tour={i === 0 ? 'shipment-carrier' : undefined}>
                 <p>{s.carrier ?? '—'}</p>
                 {s.trackingUrl && (
                   <a href={s.trackingUrl} target="_blank" rel="noreferrer" className="text-[0.6875rem] text-sage-700 hover:underline">صفحهٔ رهگیری</a>
@@ -98,11 +104,11 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
               <Td>
                 <Badge tone={SHIPMENT_STATUS[s.status].tone}>{SHIPMENT_STATUS[s.status].label}</Badge>
               </Td>
-              <Td className="text-[0.6875rem] text-ink-500">
+              <Td tour={i === 0 ? 'shipment-dates' : undefined} className="text-[0.6875rem] text-ink-500">
                 <p>ارسال: {fDateTime(s.shippedAt)}</p>
                 <p>تحویل: {fDateTime(s.deliveredAt)}</p>
               </Td>
-              <Td>
+              <Td tour={i === 0 ? 'shipment-quick-update' : undefined}>
                 <ActionForm action={saveShipmentAction} className="flex flex-wrap items-center gap-1.5">
                   <input type="hidden" name="orderId" value={String(s.order.id)} />
                   <input type="hidden" name="shipmentId" value={String(s.id)} />
@@ -122,7 +128,9 @@ export default async function ShipmentsPage({ searchParams }: { searchParams: Pr
           ))}
         </tbody>
       </Table>
-      <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/shipments" params={{ status, q }} />
+      <div data-tour="pagination">
+        <Pagination page={page} pages={Math.ceil(total / take)} total={total} basePath="/admins/shipments" params={{ status, q }} />
+      </div>
     </>
   );
 }

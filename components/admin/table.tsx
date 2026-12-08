@@ -4,9 +4,22 @@ import { cn } from '@/lib/utils';
 
 /* Server-safe table + list primitives for the admin panel. */
 
-export function Table({ children, className, toolbar, footer }: { children: React.ReactNode; className?: string; toolbar?: React.ReactNode; footer?: React.ReactNode }) {
+export function Table({
+  children,
+  className,
+  toolbar,
+  footer,
+  tour,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  toolbar?: React.ReactNode;
+  footer?: React.ReactNode;
+  /** `data-tour` anchor for the guided tour */
+  tour?: string;
+}) {
   return (
-    <div className={cn('overflow-hidden rounded-2xl border border-line-soft bg-white shadow-[0_1px_2px_rgba(58,50,44,.03)]', className)}>
+    <div data-tour={tour} className={cn('overflow-hidden rounded-2xl border border-line-soft bg-white shadow-[0_1px_2px_rgba(58,50,44,.03)]', className)}>
       {toolbar && <div className="flex flex-wrap items-center gap-2 border-b border-line-soft px-3 py-3 sm:px-4">{toolbar}</div>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[680px] text-[0.8125rem]">{children}</table>
@@ -28,16 +41,16 @@ export function Th({ children, className }: { children?: React.ReactNode; classN
   return <th className={cn('whitespace-nowrap px-4 py-3 text-start font-medium', className)}>{children}</th>;
 }
 
-export function Td({ children, className, colSpan }: { children?: React.ReactNode; className?: string; colSpan?: number }) {
+export function Td({ children, className, colSpan, tour }: { children?: React.ReactNode; className?: string; colSpan?: number; tour?: string }) {
   return (
-    <td colSpan={colSpan} className={cn('px-4 py-3 align-middle text-ink-700', className)}>
+    <td colSpan={colSpan} data-tour={tour} className={cn('px-4 py-3 align-middle text-ink-700', className)}>
       {children}
     </td>
   );
 }
 
-export function Tr({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <tr className={cn('border-b border-line-soft transition-colors last:border-0 hover:bg-cream-50/70', className)}>{children}</tr>;
+export function Tr({ children, className, tour }: { children: React.ReactNode; className?: string; tour?: string }) {
+  return <tr data-tour={tour} className={cn('border-b border-line-soft transition-colors last:border-0 hover:bg-cream-50/70', className)}>{children}</tr>;
 }
 
 export function EmptyRow({ colSpan, children = 'موردی یافت نشد.' }: { colSpan: number; children?: React.ReactNode }) {
@@ -144,14 +157,17 @@ export function FilterTabs({
   items,
   active,
   className,
+  tour,
 }: {
   items: { href: string; label: string; count?: number; value: string }[];
   active: string;
   className?: string;
+  /** `data-tour` anchor for the guided tour */
+  tour?: string;
 }) {
   return (
     <div className={cn('no-scrollbar -mx-1 mb-4 flex gap-1 overflow-x-auto px-1', className)}>
-      <div className="flex gap-1 rounded-2xl border border-line-soft bg-white p-1">
+      <div data-tour={tour} className="flex gap-1 rounded-2xl border border-line-soft bg-white p-1">
         {items.map((it) => (
           <Link
             key={it.value}
@@ -181,6 +197,7 @@ export function SearchBar({
   hidden,
   children,
   className,
+  tour,
 }: {
   action: string;
   placeholder?: string;
@@ -188,9 +205,11 @@ export function SearchBar({
   hidden?: Record<string, string | undefined>;
   children?: React.ReactNode;
   className?: string;
+  /** `data-tour` anchor for the guided tour */
+  tour?: string;
 }) {
   return (
-    <form action={action} method="get" role="search" className={cn('mb-4 flex flex-wrap items-center gap-2', className)}>
+    <form action={action} method="get" role="search" data-tour={tour} className={cn('mb-4 flex flex-wrap items-center gap-2', className)}>
       {Object.entries(hidden ?? {}).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
       <label className="relative min-w-0 flex-1 sm:max-w-sm">
         <span className="sr-only">{placeholder}</span>

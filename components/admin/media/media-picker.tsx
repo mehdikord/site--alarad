@@ -36,17 +36,19 @@ export function MediaPicker({
       description="از کتابخانهٔ رسانه انتخاب کنید یا فایل تازه بارگذاری کنید (کشیدن و رها کردن هم کار می‌کند)."
     >
       {open && (
-        <MediaManager
-          mode="picker"
-          accept={accept}
-          multiple={multiple}
-          chooseLabel={confirmLabel}
-          onCancel={onClose}
-          onChoose={(items) => {
-            onSelect(items);
-            onClose();
-          }}
-        />
+        <div data-tour="media-picker" className="h-full">
+          <MediaManager
+            mode="picker"
+            accept={accept}
+            multiple={multiple}
+            chooseLabel={confirmLabel}
+            onCancel={onClose}
+            onChoose={(items) => {
+              onSelect(items);
+              onClose();
+            }}
+          />
+        </div>
       )}
     </Modal>
   );

@@ -12,10 +12,11 @@ export interface AdminValue {
   isMe: boolean;
 }
 
-export function AdminModalButton({ value, save }: { value?: AdminValue; save: Action }) {
+export function AdminModalButton({ value, save, tour }: { value?: AdminValue; save: Action; tour?: string }) {
   return (
     <ModalFormButton
       action={save}
+      tour={tour}
       {...(value
         ? { label: 'ویرایش', icon: <Pencil className="size-3.5" />, variant: 'outline' as const, size: 'xs' as const }
         : { label: 'مدیر جدید', icon: <Plus className="size-4" />, variant: 'primary' as const })}
@@ -26,9 +27,10 @@ export function AdminModalButton({ value, save }: { value?: AdminValue; save: Ac
     >
       {value && <input type="hidden" name="id" value={value.id} />}
       <div className="grid gap-3">
-        <TextField name="name" label="نام" defaultValue={value?.name} required maxLength={255} autoComplete="off" data-autofocus />
-        <TextField name="phone" label="شمارهٔ موبایل" defaultValue={value?.phone} ltr inputMode="tel" placeholder="09xxxxxxxxx" required maxLength={20} autoComplete="off" />
+        <TextField tour="admin-name" name="name" label="نام" defaultValue={value?.name} required maxLength={255} autoComplete="off" data-autofocus />
+        <TextField tour="admin-phone" name="phone" label="شمارهٔ موبایل" defaultValue={value?.phone} ltr inputMode="tel" placeholder="09xxxxxxxxx" required maxLength={20} autoComplete="off" />
         <TextField
+          tour="admin-password"
           name="password"
           type="password"
           label={value ? 'رمز عبور جدید' : 'رمز عبور'}
@@ -41,7 +43,7 @@ export function AdminModalButton({ value, save }: { value?: AdminValue; save: Ac
         {value?.isMe ? (
           <p className="rounded-xl bg-cream-100 px-3 py-2 text-[0.6875rem] text-ink-500">حساب خودتان همیشه فعال می‌ماند.</p>
         ) : (
-          <Toggle name="isActive" label="حساب فعال" defaultChecked={value?.isActive ?? true} hint="غیرفعال کردن، مدیر را فوراً از پنل خارج می‌کند." />
+          <Toggle tour="admin-active" name="isActive" label="حساب فعال" defaultChecked={value?.isActive ?? true} hint="غیرفعال کردن، مدیر را فوراً از پنل خارج می‌کند." />
         )}
       </div>
     </ModalFormButton>
@@ -65,7 +67,7 @@ export function MyPasswordButton({ action, signOutOthers }: { action: Action; si
   };
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={adminBtn('outline')}>
+      <button type="button" data-tour="my-password" onClick={() => setOpen(true)} className={adminBtn('outline')}>
         <KeyRound className="size-4" />
         تغییر رمز من
       </button>
@@ -82,11 +84,12 @@ export function MyPasswordButton({ action, signOutOthers }: { action: Action; si
         <div className="grid gap-3">
           {/* hidden username helps password managers */}
           <input type="text" autoComplete="username" className="hidden" tabIndex={-1} aria-hidden readOnly />
-          <TextField name="current" type="password" label="رمز فعلی" ltr autoComplete="current-password" required maxLength={72} data-autofocus />
-          <TextField name="next" type="password" label="رمز جدید" ltr autoComplete="new-password" required maxLength={72} hint="حداقل ۸ کاراکتر، ترکیب حروف انگلیسی و عدد" />
-          <TextField name="confirm" type="password" label="تکرار رمز جدید" ltr autoComplete="new-password" required maxLength={72} />
+          <TextField tour="password-current" name="current" type="password" label="رمز فعلی" ltr autoComplete="current-password" required maxLength={72} data-autofocus />
+          <TextField tour="password-next" name="next" type="password" label="رمز جدید" ltr autoComplete="new-password" required maxLength={72} hint="حداقل ۸ کاراکتر، ترکیب حروف انگلیسی و عدد" />
+          <TextField tour="password-confirm" name="confirm" type="password" label="تکرار رمز جدید" ltr autoComplete="new-password" required maxLength={72} />
         </div>
       </ModalForm>
+      <span data-tour="sign-out-others" className="inline-flex">
       <ActionForm
         action={signOutOthers}
         confirm={{ title: 'خروج از سایر دستگاه‌ها؟', message: 'همهٔ نشست‌های فعال شما به‌جز همین مرورگر بسته می‌شوند.', confirmLabel: 'بستن نشست‌ها' }}
@@ -95,6 +98,7 @@ export function MyPasswordButton({ action, signOutOthers }: { action: Action; si
       >
         <SubmitButton variant="ghost">خروج از سایر دستگاه‌ها</SubmitButton>
       </ActionForm>
+      </span>
     </>
   );
 }

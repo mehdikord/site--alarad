@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Trash2 } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 import { db } from '@/lib/db';
 import { AdminPageHeader } from '@/components/admin/ui';
 import { Badge, EmptyRow, FilterTabs, Table, Td, Th, THead, Tr, fa } from '@/components/admin/table';
@@ -29,11 +30,11 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
 
   const create =
     tab === 'colors' ? (
-      <ColorModalButton save={saveColor} />
+      <ColorModalButton tour="new-color" save={saveColor} />
     ) : tab === 'sizes' ? (
-      <SizeModalButton save={saveSize} groups={groups} defaultGroup={groups[0]} />
+      <SizeModalButton tour="new-size" save={saveSize} groups={groups} defaultGroup={groups[0]} />
     ) : (
-      <TagModalButton save={saveTag} />
+      <TagModalButton tour="new-tag" save={saveTag} />
     );
 
   return (
@@ -41,9 +42,16 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
       <AdminPageHeader
         title="رنگ، سایز و برچسب"
         description="ویژگی‌هایی که در ساخت تنوع‌های محصول (رنگ × سایز) و فیلترهای فروشگاه استفاده می‌شوند."
-        action={create}
+        tour="page-header"
+        action={
+          <>
+            <TourButton tour="attributes" />
+            {create}
+          </>
+        }
       />
       <FilterTabs
+        tour="attribute-tabs"
         active={tab}
         items={[
           { value: 'colors', label: 'رنگ‌ها', count: colors.length, href: '/admins/attributes' },
@@ -53,7 +61,7 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
       />
 
       {tab === 'colors' && (
-        <Table>
+        <Table tour="colors-table">
           <THead>
             <Th>رنگ</Th>
             <Th>کلید</Th>
@@ -64,7 +72,7 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
           </THead>
           <tbody>
             {colors.length === 0 && <EmptyRow colSpan={6}>رنگی تعریف نشده است.</EmptyRow>}
-            {colors.map((c) => {
+            {colors.map((c, i) => {
               const value = { id: Number(c.id), key: c.key, name: c.name, hex: c.hex, swatch: c.swatch ?? '', sortOrder: c.sortOrder };
               return (
                 <Tr key={c.id}>
@@ -90,7 +98,7 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
                     {c.swatch && <span className="ms-2 text-[0.625rem] text-ink-300">+ گرادیان</span>}
                   </Td>
                   <Td className="text-center tabular-nums">{fa(c.sortOrder)}</Td>
-                  <Td>
+                  <Td tour={i === 0 ? 'color-usage' : undefined}>
                     <Usage n={c._count.variants} unit="تنوع" />
                   </Td>
                   <Td className="text-end">
@@ -123,11 +131,12 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
               </tbody>
             </Table>
           )}
-          {groups.map((g) => {
+          {groups.map((g, gi) => {
             const rows = sizes.filter((s) => s.sizeGroup === g);
             return (
               <Table
                 key={g}
+                tour={gi === 0 ? 'sizes-table' : undefined}
                 toolbar={
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
@@ -189,7 +198,7 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
       )}
 
       {tab === 'tags' && (
-        <Table>
+        <Table tour="tags-table">
           <THead>
             <Th>برچسب</Th>
             <Th>نامک</Th>

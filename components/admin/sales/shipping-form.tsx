@@ -33,11 +33,23 @@ const EMPTY: ShippingValues = {
   provinces: [],
 };
 
-export function ShippingModalButton({ values, save, provinces }: { values?: ShippingValues; save: Action; provinces: { id: number; name: string }[] }) {
+export function ShippingModalButton({
+  values,
+  save,
+  provinces,
+  tour,
+}: {
+  values?: ShippingValues;
+  save: Action;
+  provinces: { id: number; name: string }[];
+  /** `data-tour` anchor on the trigger button */
+  tour?: string;
+}) {
   const v = values ?? EMPTY;
   return (
     <ModalFormButton
       action={save}
+      tour={tour}
       {...(values
         ? { label: 'ویرایش', icon: <Pencil className="size-3.5" />, variant: 'outline' as const, size: 'xs' as const }
         : { label: 'روش جدید', icon: <Plus className="size-4" />, variant: 'primary' as const })}
@@ -45,19 +57,19 @@ export function ShippingModalButton({ values, save, provinces }: { values?: Ship
       description="هزینه، آستانهٔ ارسال رایگان، زمان تحویل و استان‌های تحت پوشش"
       submitLabel={values ? 'ذخیرهٔ تغییرات' : 'ساخت روش'}
       modalSize="lg"
-      footerStart={<Toggle name="isActive" label="فعال" defaultChecked={v.isActive} />}
+      footerStart={<Toggle tour="shipping-active" name="isActive" label="فعال" defaultChecked={v.isActive} />}
     >
       {v.id && <input type="hidden" name="id" value={v.id} />}
       <div className="space-y-6">
         <div className="grid gap-3 sm:grid-cols-2">
-          <TextField name="title" label="عنوان" defaultValue={v.title} required maxLength={255} placeholder="پست پیشتاز" data-autofocus />
-          <TextField name="code" label="کد سیستمی" defaultValue={v.code} ltr required maxLength={50} placeholder="standard" hint="حروف کوچک انگلیسی، عدد، - و _" />
-          <TextField name="cost" label="هزینهٔ ارسال (تومان)" defaultValue={v.cost} inputMode="numeric" ltr required hint="۰ = رایگان" />
-          <TextField name="freeShippingThreshold" label="رایگان از مبلغ (تومان)" defaultValue={v.freeShippingThreshold} inputMode="numeric" ltr hint="خالی = هیچ‌وقت رایگان نیست" />
-          <TextField name="eta" label="زمان تحویل" defaultValue={v.eta} maxLength={100} placeholder="۲ تا ۴ روز کاری" />
-          <TextField name="sortOrder" label="ترتیب نمایش" type="number" min={0} max={100000} defaultValue={v.sortOrder} ltr />
-          <TextArea name="description" label="توضیح" defaultValue={v.description} rows={2} maxLength={1000} className="sm:col-span-2" />
-          <Toggle name="supportsCod" label="امکان پرداخت در محل" defaultChecked={v.supportsCod} className="sm:col-span-2" />
+          <TextField tour="shipping-title" name="title" label="عنوان" defaultValue={v.title} required maxLength={255} placeholder="پست پیشتاز" data-autofocus />
+          <TextField tour="shipping-code" name="code" label="کد سیستمی" defaultValue={v.code} ltr required maxLength={50} placeholder="standard" hint="حروف کوچک انگلیسی، عدد، - و _" />
+          <TextField tour="shipping-cost" name="cost" label="هزینهٔ ارسال (تومان)" defaultValue={v.cost} inputMode="numeric" ltr required hint="۰ = رایگان" />
+          <TextField tour="shipping-free" name="freeShippingThreshold" label="رایگان از مبلغ (تومان)" defaultValue={v.freeShippingThreshold} inputMode="numeric" ltr hint="خالی = هیچ‌وقت رایگان نیست" />
+          <TextField tour="shipping-eta" name="eta" label="زمان تحویل" defaultValue={v.eta} maxLength={100} placeholder="۲ تا ۴ روز کاری" />
+          <TextField tour="shipping-sort" name="sortOrder" label="ترتیب نمایش" type="number" min={0} max={100000} defaultValue={v.sortOrder} ltr />
+          <TextArea tour="shipping-description" name="description" label="توضیح" defaultValue={v.description} rows={2} maxLength={1000} className="sm:col-span-2" />
+          <Toggle tour="shipping-cod" name="supportsCod" label="امکان پرداخت در محل" defaultChecked={v.supportsCod} className="sm:col-span-2" />
         </div>
         <ProvincePicker provinces={provinces} initial={v.provinces} />
       </div>
@@ -78,6 +90,7 @@ function ProvincePicker({ provinces, initial }: { provinces: { id: number; name:
     });
   return (
     <FormSection
+      tour="shipping-provinces"
       title="استان‌های تحت پوشش"
       description={selected.size === 0 ? 'هیچ استانی انتخاب نشده؛ این روش برای سراسر کشور فعال است.' : `${new Intl.NumberFormat('fa-IR').format(selected.size)} استان انتخاب شده`}
     >

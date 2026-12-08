@@ -8,6 +8,7 @@ import { Badge } from '@/components/admin/table';
 import { GATEWAY_LABEL } from '@/lib/order-meta';
 import { saveSettingsAction } from './actions';
 import { requireAdmin } from '@/lib/auth/admin';
+import { TourButton } from '@/components/admin/tour/tour-button';
 
 export const metadata: Metadata = { title: 'تنظیمات فروشگاه' };
 
@@ -32,9 +33,10 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <AdminPageHeader title="تنظیمات فروشگاه" />
+      <AdminPageHeader title="تنظیمات فروشگاه" tour="page-header" action={<TourButton tour="settings" />} />
       <Link
         href="/admins/content?tab=contact"
+        data-tour="settings-content-link"
         className="group mb-4 flex items-center justify-between gap-3 rounded-2xl border border-sage-200 bg-sage-50 px-4 py-3 text-[0.75rem] leading-6 text-sage-700 transition-colors hover:border-sage-300 hover:bg-sage-100"
       >
         <span>تلفن، ایمیل، نشانی، ساعات پاسخ‌گویی، نقشه و شبکه‌های اجتماعی حالا در صفحهٔ «محتوای سایت» مدیریت می‌شوند.</span>
@@ -45,7 +47,7 @@ export default async function SettingsPage() {
       </Link>
       <ActionForm action={saveSettingsAction} className="space-y-4">
         {groups.map((g) => (
-          <Panel key={g} title={GROUPS[g]?.title ?? g} description={GROUPS[g]?.description}>
+          <Panel key={g} tour={`settings-${g}`} title={GROUPS[g]?.title ?? g} description={GROUPS[g]?.description}>
             <div className="grid gap-4 sm:grid-cols-2">
               {rows
                 .filter((r) => r.group === g)
@@ -54,15 +56,16 @@ export default async function SettingsPage() {
                   const label = r.label ?? r.key;
                   if (r.type === 'boolean')
                     return (
-                      <div key={r.key} className="flex items-center sm:col-span-2">
+                      <div key={r.key} data-tour={`setting-${r.key}`} className="flex items-center sm:col-span-2">
                         <Toggle name={name} label={label} defaultChecked={r.value === 'true' || r.value === '1'} />
                       </div>
                     );
                   if (r.type === 'text')
-                    return <TextArea key={r.key} name={name} label={label} defaultValue={r.value ?? ''} rows={2} className="sm:col-span-2" />;
+                    return <TextArea key={r.key} tour={`setting-${r.key}`} name={name} label={label} defaultValue={r.value ?? ''} rows={2} className="sm:col-span-2" />;
                   return (
                     <TextField
                       key={r.key}
+                      tour={`setting-${r.key}`}
                       name={name}
                       label={label}
                       defaultValue={r.value ?? ''}
@@ -74,13 +77,13 @@ export default async function SettingsPage() {
             </div>
           </Panel>
         ))}
-        <div className="sticky bottom-0 z-10 -mx-1 flex justify-end border-t border-line-soft bg-cream-100/95 px-1 py-3 backdrop-blur">
+        <div data-tour="settings-save" className="sticky bottom-0 z-10 -mx-1 flex justify-end border-t border-line-soft bg-cream-100/95 px-1 py-3 backdrop-blur">
           <SubmitButton>ذخیرهٔ تنظیمات</SubmitButton>
         </div>
       </ActionForm>
 
       <div className="mt-4">
-        <Panel title="سرویس‌های متصل" description="از فایل ‎.env خوانده می‌شود و فقط از طریق سرور قابل تغییر است">
+        <Panel tour="settings-services" title="سرویس‌های متصل" description="از فایل ‎.env خوانده می‌شود و فقط از طریق سرور قابل تغییر است">
           <dl className="grid gap-3 text-[0.8125rem] sm:grid-cols-2">
             <div className="flex items-center justify-between rounded-lg border border-line-soft px-3 py-2.5">
               <dt className="text-ink-500">درگاه پرداخت (PAYMENT_DRIVER)</dt>
