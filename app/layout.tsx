@@ -6,7 +6,7 @@ import { ToastHost } from '@/components/layout/toast-host';
 export const metadata: Metadata = {
   metadataBase: new URL('https://alarad.shop'),
   title: {
-    default: '33150979',
+    default: '33178077',
     template: '%s | الارادشاپ',
   },
   description:
